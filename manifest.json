@@ -1,0 +1,12 @@
+{
+  "background_color": "#5d6fd4",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "SoiWork Suite",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "SoiWork",
+  "start_url": "/index.html",
+  "theme_color": "#15257e",
+  "description": "Suite de productividad, textos y presentaciones con estética Frutiger Aero gratis."
+}
