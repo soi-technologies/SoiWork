@@ -8,5 +8,13 @@
   "short_name": "SoiWork",
   "start_url": "/index.html",
   "theme_color": "#15257e",
-  "description": "Suite de productividad, textos y presentaciones con estética Frutiger Aero gratis."
+  "description": "Suite de productividad, textos y presentaciones con estética Frutiger Aero.",
+  "icons": [
+    {
+      "src": "Icono.jpg", 
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
 }
