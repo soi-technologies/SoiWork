@@ -1,0 +1,394 @@
+/* ==========================================================================
+   SOIWORK - CALTX RETRO AERO GLOSS ENGINE (EXCEL 2007 / VISTA ERA)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Tahoma:wght@400;700&display=swap');
+
+:root {
+    --aero-blue-main: linear-gradient(180deg, rgba(2, 132, 199, 0.85) 0%, rgba(3, 105, 161, 0.65) 50%, rgba(1, 60, 100, 0.85) 100%);
+    --aero-glass-shine: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.35) 45%, rgba(255, 255, 255, 0.05) 46%, rgba(255, 255, 255, 0.45) 100%);
+    --aero-border: 1.5px solid rgba(255, 255, 255, 0.95);
+    --aero-box-shadow: 0 15px 35px rgba(0, 15, 45, 0.55), inset 0 2px 4px rgba(255, 255, 255, 1), inset 0 -2px 6px rgba(0, 40, 90, 0.4);
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: 'Tahoma', 'Segoe UI', Geneva, sans-serif;
+    background-image: url('../assets/caltx-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+    filter: brightness(1.15);
+    transition: filter 0.3s ease;
+    user-select: none;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.25) 0%, rgba(0, 80, 160, 0.25) 40%, rgba(0, 15, 40, 0.7) 90%);
+    z-index: -1;
+    transition: background 0.3s ease;
+    pointer-events: none;
+}
+
+/* MODO OSCURO TOTAL DE CALTX */
+body.dark-app-mode {
+    filter: brightness(0.65) !important;
+}
+
+body.dark-app-mode::before {
+    background: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.05) 0%, rgba(5, 15, 30, 0.85) 90%) !important;
+}
+
+body.dark-app-mode .toolbar,
+body.dark-app-mode .ribbon-tabs .tab-btn,
+body.dark-app-mode .formula-bar {
+    background: rgba(15, 23, 42, 0.85) !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+    color: #f8fafc !important;
+}
+
+body.dark-app-mode .tool-btn {
+    background: rgba(30, 41, 59, 0.9) !important;
+    color: #f8fafc !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* CUADRÍCULA MODO OSCURO */
+body.dark-app-mode .spreadsheet-container {
+    background: #0f172a !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+body.dark-app-mode .spreadsheet-table th,
+body.dark-app-mode .spreadsheet-table td:first-child {
+    background: #1e293b !important;
+    color: #cbd5e1 !important;
+    border-color: #334155 !important;
+}
+
+body.dark-app-mode .spreadsheet-table td {
+    border-color: #334155 !important;
+    background-color: #0f172a !important;
+}
+
+body.dark-app-mode .cell-input {
+    color: #f8fafc !important;
+}
+
+body.dark-app-mode .cell-input:focus {
+    background: #1e293b !important;
+    box-shadow: inset 0 0 0 2px #38bdf8 !important;
+}
+
+.editor-wrapper {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.btn-back {
+    background: var(--aero-blue-main);
+    border: var(--aero-border);
+    box-shadow: var(--aero-box-shadow);
+    color: #ffffff;
+    padding: 8px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-weight: bold;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.25);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-back::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 50%;
+    background: var(--aero-glass-shine);
+    pointer-events: none;
+}
+
+.btn-back:hover {
+    background: linear-gradient(180deg, rgba(56, 189, 248, 1) 0%, rgba(2, 132, 199, 0.85) 50%, rgba(1, 90, 140, 1) 100%);
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 18px 40px rgba(2, 132, 199, 0.6), inset 0 2px 6px rgba(255, 255, 255, 1);
+}
+
+/* Pestañas de Cinta Ribbon */
+.ribbon-tabs {
+    width: 100%;
+    display: flex;
+    gap: 6px;
+    margin-bottom: -1px;
+    box-sizing: border-box;
+    z-index: 2;
+}
+
+.tab-btn {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(200, 225, 250, 0.2) 50%, rgba(100, 140, 180, 0.3) 100%);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-bottom: none;
+    padding: 8px 24px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    color: #ffffff;
+    font-family: 'Tahoma', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+}
+
+.tab-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 45%;
+    background: var(--aero-glass-shine);
+    pointer-events: none;
+}
+
+.tab-btn:hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(220, 235, 255, 0.35) 100%); }
+
+.tab-btn.active {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(235, 245, 255, 0.55) 100%);
+    border-color: rgba(255, 255, 255, 0.95);
+    color: #0369a1;
+    text-shadow: none;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.25);
+}
+
+/* Toolbar principal estilo barra de cristal 3D Azul Celeste */
+.toolbar {
+    width: 100%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(200, 225, 250, 0.3) 50%, rgba(130, 175, 220, 0.35) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: var(--aero-border);
+    border-radius: 14px;
+    border-top-left-radius: 0;
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    box-shadow: var(--aero-box-shadow);
+    margin-bottom: 15px;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.tab-content { display: none; width: 100%; }
+.tab-content.active { display: flex; }
+
+.tool-group {
+    display: flex;
+    gap: 6px;
+    border-right: 1px dashed rgba(255, 255, 255, 0.6);
+    padding-right: 12px;
+    margin-right: 4px;
+    align-items: center;
+}
+
+.tool-btn {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(230, 235, 245, 0.6) 50%, rgba(190, 205, 225, 0.75) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-family: 'Tahoma', sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+    color: #0369a1;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.25);
+    font-size: 0.9rem;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15), inset 0 1px 2px rgba(255,255,255,1);
+}
+
+.tool-btn:hover {
+    background: #ffffff;
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25), inset 0 1px 3px rgba(255,255,255,1);
+}
+
+/* Barra de Fórmulas */
+.formula-bar {
+    width: 100%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(200, 225, 250, 0.25) 100%);
+    backdrop-filter: blur(12px);
+    border: var(--aero-border);
+    border-radius: 10px;
+    padding: 8px 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    box-sizing: border-box;
+    color: #ffffff;
+    font-family: 'Courier Prime', monospace;
+    font-weight: bold;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    box-shadow: var(--aero-box-shadow);
+}
+
+.formula-input {
+    flex-grow: 1;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: 'Tahoma', sans-serif;
+    font-size: 0.95rem;
+    color: #0f172a;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Contenedor de la Tabla de Hoja de Cálculo */
+.spreadsheet-container {
+    width: 100%;
+    height: 500px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    overflow: auto;
+    box-sizing: border-box;
+    position: relative;
+    resize: vertical;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+}
+
+.spreadsheet-table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.spreadsheet-table th, .spreadsheet-table td {
+    border: 1px solid #94a3b8;
+    height: 32px;
+    padding: 0;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #1e293b;
+    position: relative;
+}
+
+.spreadsheet-table th {
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    user-select: none;
+}
+
+.spreadsheet-table th:first-child {
+    left: 0;
+    z-index: 20;
+    width: 60px;
+}
+
+.spreadsheet-table td:first-child {
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: 600;
+    position: sticky;
+    left: 0;
+    z-index: 5;
+    user-select: none;
+}
+
+.cell-input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+    padding: 0 6px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: #0f172a;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.cell-input:focus {
+    background: #eff6ff;
+    box-shadow: inset 0 0 0 2px #0284c7;
+}
+
+.modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(5, 15, 30, 0.75); backdrop-filter: blur(10px);
+    display: none; justify-content: center; align-items: center; z-index: 3000;
+}
+
+.confirm-dialog {
+    background: #ffffff; border-radius: 14px; padding: 30px; width: 420px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5); color: #0f172a; text-align: center; border: 2px solid #0284c7;
+}
+
+/* BARRA INFERIOR DE PESTAÑAS DE HOJAS */
+.sheets-bar {
+    width: 100%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(200, 225, 250, 0.25) 100%);
+    backdrop-filter: blur(12px);
+    border: var(--aero-border);
+    border-top: none;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    padding: 8px 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    margin-top: -10px;
+    margin-bottom: 15px;
+    box-shadow: var(--aero-box-shadow);
+}
+
+.spreadsheet-container.freeze-active .spreadsheet-table th {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.spreadsheet-container.freeze-active .spreadsheet-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 15;
+}
+
+.spreadsheet-container.freeze-active .spreadsheet-table th:first-child {
+    z-index: 25;
+}

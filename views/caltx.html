@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoiWork - Caltx</title>
+    <link rel="stylesheet" href="../css/caltx.css">
+</head>
+<body id="caltxBody">
+
+    <div class="editor-wrapper">
+        <div class="top-bar">
+            <button class="btn-back" onclick="confirmExit()">Menú SoiWork</button>
+            <h2 style="margin:0; text-shadow: 0 2px 4px rgba(0,0,0,0.6); color: #ffffff;">Caltx - Hoja de Cálculo Pro</h2>
+        </div>
+
+        <!-- 3 PESTAÑAS DE CINTA DE OPCIONES -->
+        <div class="ribbon-tabs">
+            <button class="tab-btn active" onclick="switchTab('inicio', event)">Edición y Estilos</button>
+            <button class="tab-btn" onclick="switchTab('formulas', event)">Fórmulas y Datos</button>
+            <button class="tab-btn" onclick="switchTab('personalizarCaltx', event)">Personalizar Caltx</button>
+        </div>
+
+        <!-- Pestaña 1 -->
+        <div id="tab-inicio" class="toolbar tab-content active">
+            <div class="tool-group">
+                <button class="tool-btn" onclick="clearSheet()">Limpiar</button>
+                <button class="tool-btn" onclick="exportCSV()" style="background:#0284c7; color:#fff;">Exportar CSV</button>
+                <button class="tool-btn" onclick="document.getElementById('csvInput').click()">Abrir CSV</button>
+                <input type="file" id="csvInput" accept=".csv" style="display:none;" onchange="importCSV(event)">
+            </div>
+            <div class="tool-group">
+                <button class="tool-btn" onclick="formatCell('bold')" title="Negrita"><b>N</b></button>
+                <button class="tool-btn" onclick="formatCell('italic')" title="Cursiva"><i>K</i></button>
+                <button class="tool-btn" onclick="formatCell('underline')" title="Subrayado"><u>S</u></button>
+            </div>
+            <div class="tool-group">
+                <span style="font-weight:600; color:#0369a1; padding-right:4px; font-size:0.85rem;">Relleno:</span>
+                <input type="color" class="color-picker" id="bgColorPicker" value="#ffffff" title="Fondo de celda" onchange="applyCellBgColor(this.value)">
+                <span style="font-weight:600; color:#0369a1; padding-left:4px; padding-right:4px; font-size:0.85rem;">Texto:</span>
+                <input type="color" class="color-picker" id="textColorPicker" value="#0f172a" title="Color de texto" onchange="applyCellTextColor(this.value)">
+            </div>
+            <div class="tool-group">
+                <select class="tool-btn" style="background:#fff; color:#0369a1; font-size:0.85rem;" onchange="applyCellBorder(this.value); this.value='';" title="Estilo de Bordes">
+                    <option value="" disabled selected>Bordes</option>
+                    <option value="all">Borde Normal</option>
+                    <option value="thick">Borde Grueso</option>
+                    <option value="double">Borde Doble</option>
+                    <option value="none">Sin Borde</option>
+                </select>
+            </div>
+            <div class="tool-group" style="border:none;">
+                <span style="font-weight:600; color:#0369a1; padding-right:4px; font-size:0.85rem;">Tamaño:</span>
+                <button class="tool-btn" onclick="adjustCellSize(4)">+</button>
+                <button class="tool-btn" onclick="adjustCellSize(-4)">-</button>
+                <button class="tool-btn" onclick="addRow()">+ Fila</button>
+                <button class="tool-btn" onclick="addColumn()">+ Col.</button>
+            </div>
+        </div>
+
+        <!-- Pestaña 2 -->
+        <div id="tab-formulas" class="toolbar tab-content">
+            <div class="tool-group">
+                <span style="font-weight:600; color:#0369a1; padding-right:6px; font-size:0.85rem;">Cálculos:</span>
+                <button class="tool-btn" onclick="insertFormula('SUMA')">SUMA</button>
+                <button class="tool-btn" onclick="insertFormula('PROMEDIO')">PROMEDIO</button>
+                <button class="tool-btn" onclick="insertFormula('MAX')">MAX</button>
+                <button class="tool-btn" onclick="insertFormula('MIN')">MIN</button>
+                <button class="tool-btn" onclick="insertFormula('CONTAR')">CONTAR</button>
+            </div>
+            <div class="tool-group" style="border:none;">
+                <span style="font-weight:600; color:#0369a1; padding-right:6px; font-size:0.85rem;">Ordenar & Paneles:</span>
+                <button class="tool-btn" onclick="sortColumnAsc()">Ascendente</button>
+                <button class="tool-btn" onclick="sortColumnDesc()">Descendente</button>
+                <button class="tool-btn" id="freezeBtn" onclick="toggleFreezePanes()" style="background:#0284c7; color:#fff;">Fijar Paneles: ON</button>
+            </div>
+        </div>
+
+        <!-- Pestaña 3 -->
+        <div id="tab-personalizarCaltx" class="toolbar tab-content">
+            <div class="tool-group">
+                <span style="font-weight:600; color:#0369a1; padding-right:8px; align-self:center;">Tema Exclusivo:</span>
+                <button class="tool-btn" onclick="setCaltxTheme('ocean')" style="background:#0284c7; color:#fff;">Azul Océano</button>
+                <button class="tool-btn" onclick="setCaltxTheme('indigo')" style="background:#4338ca; color:#fff;">Azul Índigo</button>
+                <button class="tool-btn" onclick="setCaltxTheme('teal')" style="background:#0f766e; color:#fff;">Verde Azulado</button>
+                <button class="tool-btn" onclick="setCaltxTheme('slate')" style="background:#334155; color:#fff;">Grafito Pro</button>
+            </div>
+            <div class="tool-group" style="border:none; margin-left:auto;">
+                <button class="tool-btn" onclick="toggleAppDarkMode()" style="background:#0f172a; color:#fff;">Modo Oscuro Interfaz</button>
+            </div>
+        </div>
+
+        <!-- Barra de Fórmulas -->
+        <div class="formula-bar">
+            <span id="selectedCellLabel" style="min-width:40px; color:#0369a1;">A1</span>
+            <input type="text" id="formulaInput" class="formula-input" placeholder="Escribe un valor o fórmula (ej. =SUMA(A1:A5))" oninput="updateActiveCellFromFormula(this.value)">
+        </div>
+
+        <!-- Cuadrícula Principal -->
+        <div class="spreadsheet-container">
+            <table class="spreadsheet-table" id="spreadsheetTable">
+                <!-- Generado dinámicamente -->
+            </table>
+        </div>
+
+        <!-- BARRA INFERIOR DE PESTAÑAS DE HOJAS (SISTEMA DE HOJAS MÚLTIPLES) -->
+        <div class="sheets-bar">
+            <div id="sheetsTabsContainer" style="display: flex; gap: 4px; align-items: center; overflow-x: auto; flex-grow: 1;">
+                <!-- Dinámico -->
+            </div>
+            <button class="tool-btn" onclick="addNewSheet()" style="background:#ffffff; color:#0369a1; font-weight:bold; padding: 4px 12px;">+ Nueva Hoja</button>
+        </div>
+    </div>
+
+    <!-- Modal de Alerta de Cierre -->
+    <div id="exitModal" class="modal-overlay">
+        <div class="confirm-dialog">
+            <h3 style="margin-top:0; color:#0369a1;">Cerrar hoja de cálculo</h3>
+            <p style="font-size:0.95rem; color:#475569;">Los cambios no guardados en Caltx se perderán si sales sin exportar.</p>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                <button class="tool-btn" style="background:#e11d48; color:#fff;" onclick="window.location.href='../index.html'">Salir sin guardar</button>
+                <button class="tool-btn" style="background:#e2e8f0; color:#0f172a;" onclick="closeExitModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estructura de múltiples hojas
+        let sheets = {
+            "Hoja 1": { data: {}, styles: {}, rows: 30, cols: 10 }
+        };
+        let activeSheetName = "Hoja 1";
+
+        let currentRows = 30;
+        let currentCols = 10;
+        let cellHeight = 32;
+        let freezePanesEnabled = true; // Por defecto fijo para mantener encabezados visibles
+        let activeCellCoords = { r: 0, c: 0 };
+        let sheetData = {};
+        let cellStyles = {};
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSheetData("Hoja 1");
+            buildGrid();
+
+            const savedTheme = localStorage.getItem('caltxTheme');
+            if (savedTheme) setCaltxTheme(savedTheme, false);
+
+            const savedDarkMode = localStorage.getItem('caltxAppDarkMode');
+            if (savedDarkMode === 'true') toggleAppDarkMode(false);
+        });
+
+        function saveCurrentSheetState() {
+            sheets[activeSheetName].data = { ...sheetData };
+            sheets[activeSheetName].styles = { ...cellStyles };
+            sheets[activeSheetName].rows = currentRows;
+            sheets[activeSheetName].cols = currentCols;
+        }
+
+        function loadSheetData(name) {
+            activeSheetName = name;
+            if (!sheets[name]) {
+                sheets[name] = { data: {}, styles: {}, rows: 30, cols: 10 };
+            }
+            sheetData = { ...sheets[name].data };
+            cellStyles = { ...sheets[name].styles };
+            currentRows = sheets[name].rows;
+            currentCols = sheets[name].cols;
+            renderSheetsBar();
+        }
+
+        function switchSheet(name) {
+            saveCurrentSheetState();
+            loadSheetData(name);
+            buildGrid();
+            setActiveCell(0, 0);
+        }
+
+        function addNewSheet() {
+            let sheetNum = Object.keys(sheets).length + 1;
+            let newName = `Hoja ${sheetNum}`;
+            while (sheets[newName]) {
+                sheetNum++;
+                newName = `Hoja ${sheetNum}`;
+            }
+            saveCurrentSheetState();
+            sheets[newName] = { data: {}, styles: {}, rows: 30, cols: 10 };
+            switchSheet(newName);
+        }
+
+        function renderSheetsBar() {
+            const container = document.getElementById('sheetsTabsContainer');
+            let html = '';
+            for (let name in sheets) {
+                let activeClass = (name === activeSheetName) ? 'background: #ffffff; color: #0369a1; font-weight: bold;' : 'background: rgba(255,255,255,0.3); color: #ffffff;';
+                html += `<button class="tool-btn" style="border-radius: 6px 6px 0 0; border-bottom: none; ${activeClass}" onclick="switchSheet('${name}')">${name}</button>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function toggleFreezePanes() {
+            freezePanesEnabled = !freezePanesEnabled;
+            const btn = document.getElementById('freezeBtn');
+            btn.innerText = `Fijar Paneles: ${freezePanesEnabled ? 'ON' : 'OFF'}`;
+            btn.style.background = freezePanesEnabled ? '#0284c7' : '#64748b';
+            buildGrid();
+        }
+
+        function confirmExit() { document.getElementById('exitModal').style.display = 'flex'; }
+        function closeExitModal() { document.getElementById('exitModal').style.display = 'none'; }
+
+        function switchTab(tabName, event) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function setCaltxTheme(theme, save = true) {
+            let bgCol = "rgba(2, 132, 199, 0.3)";
+            if (theme === 'indigo') bgCol = "rgba(67, 56, 202, 0.35)";
+            if (theme === 'teal') bgCol = "rgba(15, 118, 110, 0.35)";
+            if (theme === 'slate') bgCol = "rgba(51, 65, 85, 0.4)";
+
+            document.querySelectorAll('.toolbar').forEach(t => t.style.background = bgCol);
+            document.querySelectorAll('.tab-btn').forEach(b => b.style.background = bgCol);
+            const sBar = document.querySelector('.sheets-bar');
+            if (sBar) sBar.style.background = bgCol;
+
+            if (save) localStorage.setItem('caltxTheme', theme);
+        }
+
+        function toggleAppDarkMode(save = true) {
+            const body = document.getElementById('caltxBody');
+            body.classList.toggle('dark-app-mode');
+            const isDark = body.classList.contains('dark-app-mode');
+            if (save) localStorage.setItem('caltxAppDarkMode', isDark);
+        }
+
+        function getColumnName(colIndex) {
+            let name = "";
+            let num = colIndex;
+            while (num >= 0) {
+                name = String.fromCharCode(65 + (num % 26)) + name;
+                num = Math.floor(num / 26) - 1;
+            }
+            return name;
+        }
+
+        function buildGrid() {
+            const table = document.getElementById('spreadsheetTable');
+            let html = '<thead><tr><th></th>';
+            for (let c = 0; c < currentCols; c++) {
+                html += `<th>${getColumnName(c)}</th>`;
+            }
+            html += '</tr></thead><tbody>';
+
+            for (let r = 0; r < currentRows; r++) {
+                html += `<tr><td>${r + 1}</td>`;
+                for (let c = 0; c < currentCols; c++) {
+                    const cellKey = `${r},${c}`;
+                    let val = sheetData[cellKey] || '';
+                    
+                    if (val.startsWith('=')) {
+                        try {
+                            val = evaluateSingleFormula(val);
+                        } catch(e) {}
+                    }
+
+                    const style = cellStyles[cellKey] || {};
+                    let inputStyle = '';
+                    let tdStyle = `height: ${cellHeight}px;`;
+
+                    if (style.bold) inputStyle += 'font-weight: bold;';
+                    if (style.italic) inputStyle += 'font-style: italic;';
+                    if (style.underline) inputStyle += 'text-decoration: underline;';
+                    if (style.bgColor) inputStyle += `background-color: ${style.bgColor};`;
+                    if (style.textColor) inputStyle += `color: ${style.textColor};`;
+
+                    if (style.border === 'thick') tdStyle += 'border: 2px solid #0369a1 !important;';
+                    else if (style.border === 'double') tdStyle += 'border: 3px double #0369a1 !important;';
+                    else if (style.border === 'none') tdStyle += 'border: 1px solid transparent !important;';
+
+                    html += `<td style="${tdStyle}"><input type="text" class="cell-input" data-r="${r}" data-c="${c}" value="${val}" style="${inputStyle}" onfocus="setActiveCell(${r}, ${c})" oninput="handleCellInput(${r}, ${c}, this.value)"></td>`;
+                }
+                html += `</tr>`;
+            }
+            html += '</tbody>';
+            table.innerHTML = html;
+
+            // Aplicar o quitar inmovilización de paneles dinámicamente mediante clase
+            const container = document.querySelector('.spreadsheet-container');
+            if (freezePanesEnabled) {
+                container.classList.add('freeze-active');
+            } else {
+                container.classList.remove('freeze-active');
+            }
+        }
+
+        function setActiveCell(r, c) {
+            activeCellCoords = { r, c };
+            const label = `${getColumnName(c)}${r + 1}`;
+            document.getElementById('selectedCellLabel').innerText = label;
+            const cellKey = `${r},${c}`;
+            document.getElementById('formulaInput').value = sheetData[cellKey] || '';
+        }
+
+        function handleCellInput(r, c, val) {
+            const cellKey = `${r},${c}`;
+            sheetData[cellKey] = val;
+            document.getElementById('formulaInput').value = val;
+            saveCurrentSheetState();
+        }
+
+        function updateActiveCellFromFormula(val) {
+            const { r, c } = activeCellCoords;
+            const cellKey = `${r},${c}`;
+            sheetData[cellKey] = val;
+            
+            const input = document.querySelector(`input.cell-input[data-r="${r}"][data-c="${c}"]`);
+            if (input) input.value = val;
+            saveCurrentSheetState();
+        }
+
+        function formatCell(type) {
+            const { r, c } = activeCellCoords;
+            const key = `${r},${c}`;
+            if (!cellStyles[key]) cellStyles[key] = {};
+
+            if (type === 'bold') cellStyles[key].bold = !cellStyles[key].bold;
+            if (type === 'italic') cellStyles[key].italic = !cellStyles[key].italic;
+            if (type === 'underline') cellStyles[key].underline = !cellStyles[key].underline;
+
+            buildGrid();
+            setActiveCell(r, c);
+            saveCurrentSheetState();
+        }
+
+        function applyCellBgColor(color) {
+            const { r, c } = activeCellCoords;
+            const key = `${r},${c}`;
+            if (!cellStyles[key]) cellStyles[key] = {};
+            cellStyles[key].bgColor = color;
+            buildGrid();
+            setActiveCell(r, c);
+            saveCurrentSheetState();
+        }
+
+        function applyCellTextColor(color) {
+            const { r, c } = activeCellCoords;
+            const key = `${r},${c}`;
+            if (!cellStyles[key]) cellStyles[key] = {};
+            cellStyles[key].textColor = color;
+            buildGrid();
+            setActiveCell(r, c);
+            saveCurrentSheetState();
+        }
+
+        function applyCellBorder(borderType) {
+            const { r, c } = activeCellCoords;
+            const key = `${r},${c}`;
+            if (!cellStyles[key]) cellStyles[key] = {};
+            cellStyles[key].border = borderType;
+            buildGrid();
+            setActiveCell(r, c);
+            saveCurrentSheetState();
+        }
+
+        function adjustCellSize(amount) {
+            cellHeight = Math.max(24, Math.min(80, cellHeight + amount));
+            buildGrid();
+        }
+
+        function addRow() {
+            currentRows++;
+            buildGrid();
+            saveCurrentSheetState();
+        }
+
+        function addColumn() {
+            if (currentCols < 26) {
+                currentCols++;
+                buildGrid();
+                saveCurrentSheetState();
+            }
+        }
+
+        function evaluateSingleFormula(formula) {
+            const upper = formula.toUpperCase();
+            if (upper.startsWith('=SUMA(')) {
+                const rangeStr = upper.substring(6, upper.length - 1);
+                const numbers = getValuesFromRange(rangeStr);
+                return numbers.reduce((a, b) => a + b, 0);
+            } else if (upper.startsWith('=PROMEDIO(')) {
+                const rangeStr = upper.substring(10, upper.length - 1);
+                const numbers = getValuesFromRange(rangeStr);
+                return numbers.length ? (numbers.reduce((a, b) => a + b, 0) / numbers.length) : 0;
+            } else if (upper.startsWith('=MAX(')) {
+                const rangeStr = upper.substring(5, upper.length - 1);
+                const numbers = getValuesFromRange(rangeStr);
+                return numbers.length ? Math.max(...numbers) : 0;
+            } else if (upper.startsWith('=MIN(')) {
+                const rangeStr = upper.substring(5, upper.length - 1);
+                const numbers = getValuesFromRange(rangeStr);
+                return numbers.length ? Math.min(...numbers) : 0;
+            } else if (upper.startsWith('=CONTAR(')) {
+                const rangeStr = upper.substring(8, upper.length - 1);
+                const numbers = getValuesFromRange(rangeStr);
+                return numbers.length;
+            }
+            return formula;
+        }
+
+        function getValuesFromRange(rangeStr) {
+            const parts = rangeStr.split(':');
+            if (parts.length !== 2) return [];
+            const start = parseCellCoords(parts[0].trim());
+            const end = parseCellCoords(parts[1].trim());
+            if (!start || !end) return [];
+
+            let nums = [];
+            for (let r = Math.min(start.r, end.r); r <= Math.max(start.r, end.r); r++) {
+                for (let c = Math.min(start.c, end.c); c <= Math.max(start.c, end.c); c++) {
+                    const val = parseFloat(sheetData[`${r},${c}`]) || 0;
+                    nums.push(val);
+                }
+            }
+            return nums;
+        }
+
+        function parseCellCoords(cellName) {
+            const colLetter = cellName.charAt(0);
+            const rowNum = parseInt(cellName.substring(1)) - 1;
+            const colNum = colLetter.charCodeAt(0) - 65;
+            if (isNaN(rowNum) || colNum < 0 || colNum >= currentCols) return null;
+            return { r: rowNum, c: colNum };
+        }
+
+        function insertFormula(funcName) {
+            const { r, c } = activeCellCoords;
+            const col = getColumnName(c);
+            const formula = `=${funcName}(${col}1:${col}5)`;
+            updateActiveCellFromFormula(formula);
+            buildGrid();
+        }
+
+        function sortColumnAsc() {
+            const { c } = activeCellCoords;
+            let rowsArr = [];
+            for (let r = 0; r < currentRows; r++) {
+                rowsArr.push({ r, val: sheetData[`${r},${c}`] || '' });
+            }
+            rowsArr.sort((a, b) => (a.val > b.val ? 1 : -1));
+            
+            let newSheetData = {};
+            rowsArr.forEach((item, newR) => {
+                for (let col = 0; col < currentCols; col++) {
+                    if (sheetData[`${item.r},${col}`]) {
+                        newSheetData[`${newR},${col}`] = sheetData[`${item.r},${col}`];
+                    }
+                }
+            });
+            sheetData = newSheetData;
+            buildGrid();
+            saveCurrentSheetState();
+        }
+
+        function sortColumnDesc() {
+            const { c } = activeCellCoords;
+            let rowsArr = [];
+            for (let r = 0; r < currentRows; r++) {
+                rowsArr.push({ r, val: sheetData[`${r},${c}`] || '' });
+            }
+            rowsArr.sort((a, b) => (a.val < b.val ? 1 : -1));
+            
+            let newSheetData = {};
+            rowsArr.forEach((item, newR) => {
+                for (let col = 0; col < currentCols; col++) {
+                    if (sheetData[`${item.r},${col}`]) {
+                        newSheetData[`${newR},${col}`] = sheetData[`${item.r},${col}`];
+                    }
+                }
+            });
+            sheetData = newSheetData;
+            buildGrid();
+            saveCurrentSheetState();
+        }
+
+        function clearSheet() {
+            sheetData = {};
+            cellStyles = {};
+            buildGrid();
+            saveCurrentSheetState();
+        }
+
+        function exportCSV() {
+            let csvContent = "";
+            for (let r = 0; r < currentRows; r++) {
+                let rowArr = [];
+                for (let c = 0; c < currentCols; c++) {
+                    rowArr.push(`"${sheetData[`${r},${c}`] || ''}"`);
+                }
+                csvContent += rowArr.join(",") + "\n";
+            }
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${activeSheetName}_Caltx.csv`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        function importCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const lines = e.target.result.split('\n');
+                sheetData = {};
+                lines.forEach((line, r) => {
+                    if (r < currentRows) {
+                        const cols = line.split(',');
+                        cols.forEach((val, c) => {
+                            if (c < currentCols) {
+                                sheetData[`${r},${c}`] = val.replace(/^"|"$/g, '').trim();
+                            }
+                        });
+                    }
+                });
+                buildGrid();
+                saveCurrentSheetState();
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+    </script>
+</body>
+</html>

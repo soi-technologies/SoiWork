@@ -1,0 +1,310 @@
+/* ==========================================================================
+   SOIWORK - DOLLY AI RETRO AERO GLOSS ENGINE (AERO / VISTA ERA)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Tahoma:wght@400;700&display=swap');
+
+:root {
+    --aero-yellow-main: linear-gradient(180deg, rgba(234, 179, 8, 0.85) 0%, rgba(202, 138, 4, 0.65) 50%, rgba(140, 90, 0, 0.85) 100%);
+    --aero-glass-shine: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.35) 45%, rgba(255, 255, 255, 0.05) 46%, rgba(255, 255, 255, 0.45) 100%);
+    --aero-border: 1.5px solid rgba(255, 255, 255, 0.95);
+    --aero-box-shadow: 0 15px 35px rgba(0, 15, 45, 0.55), inset 0 2px 4px rgba(255, 255, 255, 1), inset 0 -2px 6px rgba(0, 40, 90, 0.4);
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Tahoma', 'Segoe UI', Geneva, sans-serif;
+    background-image: url('../assets/hath-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: #ffffff;
+    user-select: none;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.25) 0%, rgba(180, 140, 0, 0.2) 40%, rgba(0, 15, 40, 0.7) 90%);
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Barra superior estilo ventana clásica */
+.top-bar {
+    padding: 12px 25px;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(0, 30, 60, 0.75) 0%, rgba(0, 15, 40, 0.9) 100%);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+    z-index: 10;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+
+.btn-back {
+    background: var(--aero-yellow-main);
+    border: var(--aero-border);
+    box-shadow: var(--aero-box-shadow);
+    color: #ffffff;
+    padding: 8px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-weight: bold;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.25);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-back::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 50%;
+    background: var(--aero-glass-shine);
+    pointer-events: none;
+}
+
+.btn-back:hover {
+    background: linear-gradient(180deg, rgba(255, 215, 0, 1) 0%, rgba(234, 179, 8, 0.85) 50%, rgba(170, 110, 0, 1) 100%);
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 18px 40px rgba(234, 179, 8, 0.6), inset 0 2px 6px rgba(255, 255, 255, 1);
+}
+
+.top-bar h2 {
+    margin: 0 auto;
+    color: #ffffff;
+    font-family: 'Courier Prime', monospace;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+}
+
+/* Contenedor principal de la aplicación de Chat */
+.app-layout {
+    display: flex;
+    max-width: 1200px;
+    width: 95%;
+    height: calc(100vh - 85px);
+    margin: 15px auto;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(230, 240, 250, 0.3) 50%, rgba(150, 180, 210, 0.35) 100%);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: var(--aero-border);
+    border-radius: 18px;
+    box-shadow: var(--aero-box-shadow);
+    overflow: hidden;
+    position: relative;
+}
+
+/* Sidebar izquierdo */
+/* 1. Fijar el ancho y evitar que la barra lateral se modifique o deforme */
+.sidebar {
+    width: 280px;
+    min-width: 280px;
+    max-width: 280px;
+    flex-shrink: 0;
+    overflow-y: auto;
+}
+
+/* Si tu contenedor del encabezado de la sidebar necesita espacio para el nuevo tamaño */
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+}
+
+/* 2. Hacer que la cara / avatar de Dolly sea mucho más grande */
+.dolly-avatar-mini {
+    width: 64px;                  /* Aumentamos el ancho */
+    height: 64px;                 /* Aumentamos el alto */
+    background-size: cover;       /* Asegura que la imagen ajuste bien */
+    border-radius: 50%;           /* Mantiene la forma circular si la tiene */
+}
+
+@keyframes dollyIdleMove {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-4px) rotate(1.5deg); }
+}
+
+.sidebar-header h3 {
+    margin: 0;
+    font-family: 'Tahoma', sans-serif;
+    color: #ffffff;
+    font-size: 1.1rem;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+}
+
+.new-chat-btn {
+    margin: 15px 20px 10px 20px;
+    background: var(--aero-yellow-main);
+    color: white;
+    border: var(--aero-border);
+    padding: 10px;
+    border-radius: 10px;
+    font-family: 'Tahoma', sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(202, 138, 4, 0.4), inset 0 1px 2px rgba(255,255,255,1);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+}
+
+.new-chat-btn:hover {
+    background: linear-gradient(180deg, rgba(250, 204, 21, 1) 0%, rgba(202, 138, 4, 0.85) 100%);
+    transform: translateY(-1px);
+}
+
+.chat-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 10px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.chat-item {
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: all 0.2s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+}
+
+.chat-item:hover {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #ca8a04;
+}
+
+.chat-item.active {
+    background: #ca8a04;
+    color: white;
+    border-color: #fef08a;
+    font-weight: 600;
+}
+
+.delete-chat {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    font-size: 0.85rem;
+    opacity: 0.7;
+}
+.delete-chat:hover { opacity: 1; }
+
+/* Panel principal del chat */
+.chat-main {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.chat-messages {
+    flex-grow: 1;
+    padding: 25px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.message {
+    max-width: 75%;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.message.dolly {
+    background: #ffffff;
+    color: #0f172a;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    border: 1px solid #cbd5e1;
+}
+
+.message.user {
+    background: #ca8a04;
+    color: #ffffff;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    border: 1px solid #fef08a;
+}
+
+/* Área de entrada inferior */
+.chat-input-area {
+    padding: 15px 25px;
+    background: rgba(255, 255, 255, 0.75);
+    border-top: 1px solid rgba(255, 255, 255, 0.6);
+    display: flex;
+    gap: 12px;
+}
+
+.chat-input-area input {
+    flex-grow: 1;
+    padding: 12px 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    outline: none;
+    background: #ffffff;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+    transition: all 0.2s;
+}
+
+.chat-input-area input:focus {
+    border-color: #ca8a04;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05), 0 0 0 3px rgba(234, 179, 8, 0.25);
+}
+
+.chat-input-area button {
+    background: var(--aero-yellow-main);
+    color: #ffffff;
+    border: var(--aero-border);
+    border-radius: 10px;
+    padding: 0 24px;
+    font-family: 'Tahoma', sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 10px rgba(202, 138, 4, 0.4), inset 0 1px 2px rgba(255,255,255,1);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+}
+
+.chat-input-area button:hover {
+    background: linear-gradient(180deg, rgba(250, 204, 21, 1) 0%, rgba(202, 138, 4, 0.85) 100%);
+    transform: translateY(-1px);
+}

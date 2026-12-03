@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoiWork - Hath Form Builder & Quizzes</title>
+    <link rel="stylesheet" href="../css/hath.css">
+</head>
+<body class="theme-blue">
+
+    <div class="editor-wrapper">
+        <!-- Barra superior -->
+        <div class="top-bar">
+            <button class="btn-back" onclick="openExitModal()">← Menú SoiWork</button>
+            <h2>Hath - Creador de Formularios y Cuestionarios</h2>
+        </div>
+
+        <!-- Barra de herramientas superior tipo Ribbon -->
+        <div class="toolbar-forms" style="display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding-top: 15px;">
+            
+            <!-- Pestañas Superiores Flotantes (Lengüetas) -->
+            <div class="ribbon-tabs-header">
+                <button class="ribbon-tab-btn active" id="ribbonTabInicio" onclick="switchRibbonTab('inicio')">📋 Inicio</button>
+                <button class="ribbon-tab-btn" id="ribbonTabPersonalizar" onclick="switchRibbonTab('personalizar')">🎨 Personalizar</button>
+                <button class="ribbon-tab-btn" id="ribbonTabArchivo" onclick="switchRibbonTab('archivo')">💾 Archivo</button>
+            </div>
+
+            <!-- Fila de Modos de Vista Principales -->
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.4); padding-bottom: 6px;">
+                <div class="mode-tabs">
+                    <button class="tab-btn active" id="tabEdit" onclick="switchMode('edit')">✏️ Editor</button>
+                    <button class="tab-btn" id="tabPreview" onclick="switchMode('preview')">👁️ Responder</button>
+                    <button class="tab-btn" id="tabStats" onclick="switchMode('stats')">📊 Resultados (<span id="responseCountBadge">0</span>)</button>
+                </div>
+
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <label style="display: flex; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: bold; background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 6px; border: 1px solid #f59e0b; cursor: pointer;">
+                        <input type="checkbox" id="quizModeToggle" onchange="toggleQuizMode(this.checked)">
+                        🎓 Modo Examen
+                    </label>
+                    <button class="tool-btn" style="padding: 3px 10px; font-size: 0.78rem;" onclick="toggleA4Mode()">📄 Hoja A4</button>
+                </div>
+            </div>
+
+            <!-- Panel Dinámico según la Pestaña Ribbon -->
+            <div id="ribbonPanelContainer" style="padding-top: 4px; min-height: 34px; display: flex; align-items: center;">
+                
+                <!-- Panel 1: Inicio (Añadir preguntas) -->
+                <div id="ribbonPanelInicio" style="display: flex; gap: 6px; align-items: center; width: 100%;">
+                    <span style="font-size: 0.75rem; font-weight: bold; color: #0f172a; text-transform: uppercase; margin-right: 4px;">Añadir campo:</span>
+                    <button class="tool-btn" style="padding: 3px 8px; font-size: 0.78rem;" onclick="addQuestion('text')">+ Texto Corto</button>
+                    <button class="tool-btn" style="padding: 3px 8px; font-size: 0.78rem;" onclick="addQuestion('select')">+ Opción Múltiple</button>
+                    <button class="tool-btn" style="padding: 3px 8px; font-size: 0.78rem;" onclick="addQuestion('checkbox')">+ Casillas</button>
+                    <button class="tool-btn" style="padding: 3px 8px; font-size: 0.78rem;" onclick="addQuestion('scale')">+ Escala (1-5)</button>
+                </div>
+
+                <!-- Panel 2: Personalizar (Temas y Títulos) -->
+                <div id="ribbonPanelPersonalizar" style="display: none; gap: 10px; align-items: center; width: 100%;">
+                    <span style="font-size: 0.75rem; font-weight: bold; color: #0f172a; text-transform: uppercase;">Apariencia:</span>
+                    <select class="tool-select" id="themeSelector" onchange="changeAeroTheme(this.value)" style="font-size: 0.78rem; padding: 3px 6px;">
+                        <option value="theme-blue">🎨 Azul Cristal</option>
+                        <option value="theme-green">🎨 Verde Agua</option>
+                        <option value="theme-orange">🎨 Naranja Solar</option>
+                        <option value="theme-purple">🎨 Violeta Aurora</option>
+                    </select>
+                    <select class="tool-select" id="titleDecoSelector" onchange="changeTitleDecoration(this.value)" style="font-size: 0.78rem; padding: 3px 6px;">
+                        <option value="title-deco-classic">✨ Línea Clásica</option>
+                        <option value="title-deco-glossy">✨ Barra Aero</option>
+                        <option value="title-deco-neon">✨ Resplandor</option>
+                        <option value="title-deco-badge">✨ Insignia</option>
+                    </select>
+                </div>
+
+                <!-- Panel 3: Archivo (Exportar e Importar JSON) -->
+                <div id="ribbonPanelArchivo" style="display: none; gap: 8px; align-items: center; width: 100%;">
+                    <span style="font-size: 0.75rem; font-weight: bold; color: #0f172a; text-transform: uppercase;">Gestión:</span>
+                    <button class="tool-btn" style="background: #e0f2fe; color: #0369a1; padding: 3px 10px; font-size: 0.78rem;" onclick="exportFormJSON()">📥 Exportar JSON</button>
+                    <button class="tool-btn" style="background: #e0f2fe; color: #0369a1; padding: 3px 10px; font-size: 0.78rem;" onclick="document.getElementById('importFile').click()">📤 Importar JSON</button>
+                    <input type="file" id="importFile" style="display: none;" accept=".json" onchange="importFormJSON(event)">
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Notificación sutil en pantalla -->
+        <div id="statusNotification" style="display: none; width: 100%; max-width: 950px; background: rgba(34, 197, 94, 0.9); color: white; padding: 8px 15px; border-radius: 8px; margin-bottom: 15px; font-weight: bold; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+            Estado actualizado correctamente.
+        </div>
+
+        <!-- Contenedor Principal del Formulario (RESTAURADO) -->
+        <div class="form-builder-container" id="formContainer">
+
+            <!-- MODO EDITOR -->
+            <div id="editorSection">
+                <div class="form-header-edit">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <input type="text" class="form-title-input title-deco-classic" id="formTitle" value="Formulario Oficial de SoiWork" placeholder="Título del Formulario..." oninput="saveFormLocallySilent()">
+                    </div>
+                    <textarea class="form-desc-input" id="formDesc" placeholder="Descripción breve o instrucciones..." oninput="saveFormLocallySilent()">Por favor complete los campos requeridos para el registro y evaluación interna.</textarea>
+                </div>
+
+                <div class="questions-list" id="questionsList"></div>
+            </div>
+
+            <!-- MODO VISTA PREVIA / RESPONDER -->
+            <div id="previewSection" style="display: none;">
+                <div id="quizResultBanner" class="quiz-score-banner" style="display: none;"></div>
+                <div id="previewHeader" class="form-header-edit" style="margin-bottom: 18px;"></div>
+                <form id="interactiveForm" onsubmit="handleFormSubmission(event)">
+                    <div id="previewQuestionsList" class="questions-list"></div>
+                    <div class="builder-actions" style="margin-top: 20px;">
+                        <button type="submit" id="submitAnswersBtn" class="tool-btn tool-btn-send">🚀 Enviar Respuestas</button>
+                        <button type="button" class="tool-btn" onclick="resetPreviewForm()">🔄 Reiniciar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- MODO ESTADÍSTICAS Y RESULTADOS -->
+            <div id="statsSection" style="display: none;">
+                <div class="form-header-edit" style="margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h3 style="margin: 0; color: #0f172a;">📊 Resumen de Respuestas Recibidas</h3>
+                        <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: #475569;">Datos almacenados localmente en esta sesión.</p>
+                    </div>
+                    <button class="tool-btn" style="background: #fee2e2; color: #b91c1c; border-color: #fca5a5;" onclick="clearAllResponses()">🗑️ Borrar Historial</button>
+                </div>
+                <div id="statsContent" class="questions-list"></div>
+            </div>
+
+        </div> <!-- Fin de formContainer -->
+    </div>
+
+    <!-- Modal de confirmación -->
+    <div id="exitModal" style="display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 99999; justify-content: center; align-items: center; transform: translateZ(0); will-change: backdrop-filter;">
+        <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1.5px solid rgba(255, 255, 255, 1); border-radius: 14px; padding: 25px 30px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 25px 50px rgba(0, 15, 45, 0.5); color: #0f172a; font-family: 'Tahoma', sans-serif; transform: translateZ(0);">
+            <h3 style="margin-top: 0; margin-bottom: 10px; font-size: 1.2rem; color: #0f172a;">¿Cerrar formulario?</h3>
+            <p style="font-size: 0.9rem; color: #475569; margin-bottom: 20px;">Los cambios no guardados en Hath se perderán si sales sin guardar tu progreso.</p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button onclick="executeExit()" style="background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);">Salir sin guardar</button>
+                <button onclick="closeExitModal()" style="background: #e2e8f0; color: #1e293b; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE AUDIO SINTETIZADO Y LÓGICA -->
+    <script>
+        const aeroAudio = {
+            playClick() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.05);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.05);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.05);
+                } catch(e) {}
+            },
+            playSuccess() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const now = ctx.currentTime;
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                        gain.gain.setValueAtTime(0.2, now + i * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.08);
+                        osc.stop(now + i * 0.08 + 0.25);
+                    });
+                } catch(e) {}
+            }
+        };
+
+        let formData = JSON.parse(localStorage.getItem('hath_form_data')) || {
+            title: "Formulario Oficial de SoiWork",
+            description: "Por favor complete los campos requeridos para el registro y evaluación interna.",
+            theme: "theme-blue",
+            titleDeco: "title-deco-classic",
+            isQuiz: false,
+            questions: [
+                { id: 1, type: "text", label: "¿Cuál es tu nombre de usuario o apodo?", options: [], correctAnswer: "", points: 10 },
+                { id: 2, type: "select", label: "¿Cómo calificarías el rendimiento general de la suite SoiWork?", options: ["Excelente", "Bueno", "Regular", "Mejorable"], correctAnswer: "Excelente", points: 10 }
+            ]
+        };
+
+        let savedResponses = JSON.parse(localStorage.getItem('hath_form_responses')) || [];
+        let currentMode = 'edit';
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applySavedCustomization();
+            renderQuestions();
+            updateResponseBadge();
+        });
+
+        function applySavedCustomization() {
+            document.getElementById('formTitle').value = formData.title;
+            document.getElementById('formDesc').value = formData.description;
+            
+            const theme = formData.theme || 'theme-blue';
+            document.body.className = theme;
+            document.getElementById('themeSelector').value = theme;
+
+            const deco = formData.titleDeco || 'title-deco-classic';
+            document.getElementById('formTitle').className = `form-title-input ${deco}`;
+            document.getElementById('titleDecoSelector').value = deco;
+
+            document.getElementById('quizModeToggle').checked = !!formData.isQuiz;
+        }
+
+        function showStatus(message, isError = false) {
+            const notif = document.getElementById('statusNotification');
+            notif.innerText = message;
+            notif.style.background = isError ? 'rgba(239, 68, 68, 0.9)' : 'rgba(34, 197, 94, 0.9)';
+            notif.style.display = 'block';
+            setTimeout(() => { notif.style.display = 'none'; }, 2500);
+        }
+
+        // --- GESTIÓN DE SUB-PESTAÑAS RIBBON ---
+        function switchRibbonTab(tabName) {
+            aeroAudio.playClick();
+            document.getElementById('ribbonTabInicio').classList.toggle('active', tabName === 'inicio');
+            document.getElementById('ribbonTabPersonalizar').classList.toggle('active', tabName === 'personalizar');
+            document.getElementById('ribbonTabArchivo').classList.toggle('active', tabName === 'archivo');
+
+            document.getElementById('ribbonPanelInicio').style.display = tabName === 'inicio' ? 'flex' : 'none';
+            document.getElementById('ribbonPanelPersonalizar').style.display = tabName === 'personalizar' ? 'flex' : 'none';
+            document.getElementById('ribbonPanelArchivo').style.display = tabName === 'archivo' ? 'flex' : 'none';
+        }
+
+        function changeAeroTheme(themeClass) {
+            aeroAudio.playClick();
+            formData.theme = themeClass;
+            document.body.className = themeClass;
+            saveFormLocallySilent();
+        }
+
+        function changeTitleDecoration(decoClass) {
+            aeroAudio.playClick();
+            formData.titleDeco = decoClass;
+            document.getElementById('formTitle').className = `form-title-input ${decoClass}`;
+            saveFormLocallySilent();
+        }
+
+        function toggleQuizMode(enabled) {
+            aeroAudio.playClick();
+            formData.isQuiz = enabled;
+            saveFormLocallySilent();
+            if (currentMode === 'edit') renderQuestions();
+            showStatus(enabled ? '🎓 Modo Examen activado.' : '📝 Modo Formulario estándar activado.');
+        }
+
+        function toggleA4Mode() {
+            aeroAudio.playClick();
+            const container = document.getElementById('formContainer');
+            container.classList.toggle('a4-print-mode');
+            showStatus(container.classList.contains('a4-print-mode') ? '📄 Vista Hoja A4 activada.' : '🖥️ Vista normal.');
+        }
+
+        function exportFormJSON() {
+            aeroAudio.playClick();
+            saveFormLocallySilent();
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(formData, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", `${formData.title.toLowerCase().replace(/\s+/g, '_')}_soiwork.json`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showStatus('📥 Formulario exportado como archivo JSON.');
+        }
+
+        function importFormJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.title && imported.questions) {
+                        formData = imported;
+                        applySavedCustomization();
+                        renderQuestions();
+                        saveFormLocallySilent();
+                        aeroAudio.playSuccess();
+                        showStatus('📤 Formulario importado correctamente.');
+                    } else {
+                        showStatus('⚠️ El archivo JSON no tiene un formato válido.', true);
+                    }
+                } catch (err) {
+                    showStatus('❌ Error al leer el archivo JSON.', true);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- RENDERIZADO EN EDITOR ---
+        function renderQuestions() {
+            const list = document.getElementById('questionsList');
+            list.innerHTML = '';
+
+            formData.questions.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+
+                let optionsHTML = '';
+                if (q.type === 'select' || q.type === 'checkbox') {
+                    const optsList = (q.options || []).map((opt, optIdx) => `
+                        <div class="option-row">
+                            <span>${q.type === 'select' ? '🔘' : '☑️'}</span>
+                            <input type="text" class="cell-input" style="padding: 4px 8px;" value="${opt}" onchange="updateOption(${q.id}, ${optIdx}, this.value)">
+                            <button onclick="removeOption(${q.id}, ${optIdx})" style="background:none; border:none; color:#ef4444; cursor:pointer;">✕</button>
+                        </div>
+                    `).join('');
+
+                    optionsHTML = `
+                        <div class="options-editor">
+                            ${optsList}
+                            <button class="tool-btn add-opt-btn" style="align-self: flex-start; font-size: 0.78rem; padding: 4px 10px;" onclick="addOption(${q.id})">+ Añadir Opción</button>
+                        </div>
+                    `;
+                } else if (q.type === 'scale') {
+                    optionsHTML = `
+                        <div style="margin-top: 8px; font-size: 0.85rem; color: #475569; font-style: italic;">
+                            📊 Escala numérica fija del 1 al 5.
+                        </div>
+                    `;
+                }
+
+                let quizHTML = '';
+                if (formData.isQuiz && q.type !== 'scale') {
+                    let answerInput = '';
+                    if (q.type === 'select') {
+                        const opts = (q.options || []).map(o => `<option value="${o}" ${q.correctAnswer === o ? 'selected' : ''}>${o}</option>`).join('');
+                        answerInput = `<select class="tool-select" onchange="updateQuestionField(${q.id}, 'correctAnswer', this.value)"><option value="">-- Correcta --</option>${opts}</select>`;
+                    } else if (q.type === 'checkbox') {
+                        answerInput = `<input type="text" class="cell-input" style="width: 200px; padding: 4px 8px;" value="${q.correctAnswer || ''}" placeholder="Ej: Opción 1,Opción 2" onchange="updateQuestionField(${q.id}, 'correctAnswer', this.value)">`;
+                    } else {
+                        answerInput = `<input type="text" class="cell-input" style="width: 180px; padding: 4px 8px;" value="${q.correctAnswer || ''}" placeholder="Respuesta..." onchange="updateQuestionField(${q.id}, 'correctAnswer', this.value)">`;
+                    }
+
+                    quizHTML = `
+                        <div class="quiz-config-box">
+                            <span>✅ <b>Correcta:</b></span>
+                            ${answerInput}
+                            <span>🏆 <b>Pts:</b></span>
+                            <input type="number" min="1" max="100" value="${q.points || 10}" style="width: 60px; padding: 4px; border-radius: 5px; border: 1px solid #cbd5e1;" onchange="updateQuestionField(${q.id}, 'points', Number(this.value))">
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="question-top" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="q-number">Pregunta #${index + 1}</span>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <select class="tool-select q-type-select" onchange="changeQuestionType(${q.id}, this.value)">
+                                <option value="text" ${q.type === 'text' ? 'selected' : ''}>Texto Corto</option>
+                                <option value="select" ${q.type === 'select' ? 'selected' : ''}>Opción Múltiple</option>
+                                <option value="checkbox" ${q.type === 'checkbox' ? 'selected' : ''}>Casillas</option>
+                                <option value="scale" ${q.type === 'scale' ? 'selected' : ''}>Escala (1-5)</option>
+                            </select>
+                            <button class="q-delete-btn" onclick="deleteQuestion(${q.id})" style="background:none; border:none; color:#ef4444; cursor:pointer; font-weight:bold; font-size: 1rem;" title="Eliminar">✕</button>
+                        </div>
+                    </div>
+                    <input type="text" class="cell-input" value="${q.label}" onchange="updateQuestionField(${q.id}, 'label', this.value)" placeholder="Enunciado...">
+                    ${optionsHTML}
+                    ${quizHTML}
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function addQuestion(type = 'text') {
+            aeroAudio.playClick();
+            const newQ = {
+                id: Date.now(),
+                type: type,
+                label: "Nueva pregunta",
+                options: (type === 'select' || type === 'checkbox') ? ["Opción 1", "Opción 2"] : [],
+                correctAnswer: "",
+                points: 10
+            };
+            formData.questions.push(newQ);
+            renderQuestions();
+            saveFormLocallySilent();
+        }
+
+        function deleteQuestion(id) {
+            aeroAudio.playClick();
+            formData.questions = formData.questions.filter(q => q.id !== id);
+            renderQuestions();
+            saveFormLocallySilent();
+        }
+
+        function changeQuestionType(id, newType) {
+            const q = formData.questions.find(item => item.id === id);
+            if (q) {
+                q.type = newType;
+                if ((newType === 'select' || newType === 'checkbox') && (!q.options || q.options.length === 0)) {
+                    q.options = ["Opción 1", "Opción 2"];
+                }
+                renderQuestions();
+                saveFormLocallySilent();
+            }
+        }
+
+        function updateQuestionField(id, field, val) {
+            const q = formData.questions.find(item => item.id === id);
+            if (q) {
+                q[field] = val;
+                saveFormLocallySilent();
+            }
+        }
+
+        function addOption(qId) {
+            aeroAudio.playClick();
+            const q = formData.questions.find(item => item.id === qId);
+            if (q) {
+                q.options.push(`Opción ${q.options.length + 1}`);
+                renderQuestions();
+                saveFormLocallySilent();
+            }
+        }
+
+        function updateOption(qId, optIdx, val) {
+            const q = formData.questions.find(item => item.id === qId);
+            if (q) {
+                q.options[optIdx] = val;
+                renderQuestions();
+                saveFormLocallySilent();
+            }
+        }
+
+        function removeOption(qId, optIdx) {
+            aeroAudio.playClick();
+            const q = formData.questions.find(item => item.id === qId);
+            if (q && q.options.length > 1) {
+                q.options.splice(optIdx, 1);
+                renderQuestions();
+                saveFormLocallySilent();
+            }
+        }
+
+        // --- PESTAÑAS PRINCIPALES ---
+        function switchMode(mode) {
+            aeroAudio.playClick();
+            currentMode = mode;
+            saveFormLocallySilent();
+
+            document.getElementById('tabEdit').classList.toggle('active', mode === 'edit');
+            document.getElementById('tabPreview').classList.toggle('active', mode === 'preview');
+            document.getElementById('tabStats').classList.toggle('active', mode === 'stats');
+
+            document.getElementById('editorSection').style.display = mode === 'edit' ? 'block' : 'none';
+            document.getElementById('previewSection').style.display = mode === 'preview' ? 'block' : 'none';
+            document.getElementById('statsSection').style.display = mode === 'stats' ? 'block' : 'none';
+
+            if (mode === 'preview') renderPreviewMode();
+            if (mode === 'stats') renderStatsMode();
+        }
+
+        function renderPreviewMode() {
+            document.getElementById('quizResultBanner').style.display = 'none';
+            document.getElementById('submitAnswersBtn').style.display = 'inline-block';
+            
+            const header = document.getElementById('previewHeader');
+            const decoClass = formData.titleDeco || 'title-deco-classic';
+            header.innerHTML = `
+                <h2 class="${decoClass}" style="margin: 0 0 10px 0;">${formData.title}</h2>
+                <p style="margin: 0; color: #334155;">${formData.description}</p>
+            `;
+
+            const list = document.getElementById('previewQuestionsList');
+            list.innerHTML = '';
+
+            formData.questions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                let inputField = '';
+
+                if (q.type === 'select') {
+                    inputField = (q.options || []).map(opt => `
+                        <label style="display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer;">
+                            <input type="radio" name="q_${q.id}" value="${opt}" required>
+                            <span>${opt}</span>
+                        </label>
+                    `).join('');
+                } else if (q.type === 'checkbox') {
+                    inputField = (q.options || []).map(opt => `
+                        <label style="display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer;">
+                            <input type="checkbox" name="q_${q.id}" value="${opt}">
+                            <span>${opt}</span>
+                        </label>
+                    `).join('');
+                } else if (q.type === 'scale') {
+                    inputField = `
+                        <div style="display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 10px; background: rgba(255, 255, 255, 0.6); border-radius: 8px;">
+                            <div style="display:flex; flex-direction:column; align-items:center; font-size:0.8rem; font-weight:bold;"><input type="radio" name="q_${q.id}" value="1" required>1</div>
+                            <div style="display:flex; flex-direction:column; align-items:center; font-size:0.8rem; font-weight:bold;"><input type="radio" name="q_${q.id}" value="2">2</div>
+                            <div style="display:flex; flex-direction:column; align-items:center; font-size:0.8rem; font-weight:bold;"><input type="radio" name="q_${q.id}" value="3">3</div>
+                            <div style="display:flex; flex-direction:column; align-items:center; font-size:0.8rem; font-weight:bold;"><input type="radio" name="q_${q.id}" value="4">4</div>
+                            <div style="display:flex; flex-direction:column; align-items:center; font-size:0.8rem; font-weight:bold;"><input type="radio" name="q_${q.id}" value="5">5</div>
+                        </div>
+                    `;
+                } else {
+                    inputField = `<input type="text" name="q_${q.id}" class="cell-input" style="margin-top: 8px;" placeholder="Tu respuesta..." required>`;
+                }
+
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between;">
+                        <strong style="color: #0f172a;">${idx + 1}. ${q.label}</strong>
+                        ${formData.isQuiz && q.type !== 'scale' ? `<span style="font-size:0.8rem; color:#059669; font-weight:bold;">(${q.points || 10} pts)</span>` : ''}
+                    </div>
+                    ${inputField}
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function handleFormSubmission(event) {
+            event.preventDefault();
+            aeroAudio.playSuccess();
+
+            const formEl = document.getElementById('interactiveForm');
+            const data = new FormData(formEl);
+            const entry = { timestamp: new Date().toLocaleString(), answers: {} };
+
+            let earnedPoints = 0;
+            let totalPoints = 0;
+
+            formData.questions.forEach(q => {
+                if (q.type === 'checkbox') {
+                    const checkedVals = data.getAll(`q_${q.id}`).join(',');
+                    entry.answers[q.id] = checkedVals;
+                    if (formData.isQuiz && q.correctAnswer) {
+                        const pts = Number(q.points) || 10;
+                        totalPoints += pts;
+                        if (checkedVals.toLowerCase() === q.correctAnswer.trim().toLowerCase()) {
+                            earnedPoints += pts;
+                        }
+                    }
+                } else {
+                    const userVal = (data.get(`q_${q.id}`) || '').trim();
+                    entry.answers[q.id] = userVal;
+
+                    if (formData.isQuiz && q.type !== 'scale') {
+                        const pts = Number(q.points) || 10;
+                        totalPoints += pts;
+                        if (q.correctAnswer && userVal.toLowerCase() === q.correctAnswer.trim().toLowerCase()) {
+                            earnedPoints += pts;
+                        }
+                    }
+                }
+            });
+
+            savedResponses.push(entry);
+            localStorage.setItem('hath_form_responses', JSON.stringify(savedResponses));
+            updateResponseBadge();
+
+            if (formData.isQuiz) {
+                const banner = document.getElementById('quizResultBanner');
+                const percentage = totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 0;
+                banner.innerHTML = `
+                    <h2 style="margin:0;">🎉 ¡Examen Completado!</h2>
+                    <p style="font-size:1.3rem; margin:8px 0;">Calificación: <strong>${earnedPoints} / ${totalPoints} puntos (${percentage}%)</strong></p>
+                `;
+                banner.style.display = 'block';
+                document.getElementById('submitAnswersBtn').style.display = 'none';
+                banner.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                showStatus('🚀 ¡Respuestas enviadas y guardadas con éxito!');
+                formEl.reset();
+            }
+        }
+
+        function resetPreviewForm() {
+            aeroAudio.playClick();
+            document.getElementById('interactiveForm').reset();
+            document.getElementById('quizResultBanner').style.display = 'none';
+            document.getElementById('submitAnswersBtn').style.display = 'inline-block';
+        }
+
+        function renderStatsMode() {
+            const container = document.getElementById('statsContent');
+            if (savedResponses.length === 0) {
+                container.innerHTML = `<div class="question-card" style="text-align:center; color:#64748b;">Aún no hay respuestas enviadas. Ve a la pestaña <b>"Responder"</b> para probarlo.</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            formData.questions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+
+                if (q.type === 'select' || q.type === 'checkbox' || q.type === 'scale') {
+                    const total = savedResponses.length;
+                    const optionsList = q.type === 'scale' ? ['1', '2', '3', '4', '5'] : (q.options || []);
+                    
+                    const barsHTML = optionsList.map(opt => {
+                        const count = savedResponses.filter(r => {
+                            const val = r.answers[q.id] || '';
+                            return val.includes(opt);
+                        }).length;
+                        const pct = Math.round((count / total) * 100);
+                        return `
+                            <div style="margin-top: 10px;">
+                                <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                                    <span>${opt}</span>
+                                    <strong>${count} (${pct}%)</strong>
+                                </div>
+                                <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: ${pct}%;"></div></div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    card.innerHTML = `<strong>${idx + 1}. ${q.label}</strong>${barsHTML}`;
+                } else {
+                    const listItems = savedResponses.map(r => `<li style="padding:4px 0; border-bottom:1px solid #f1f5f9;">${r.answers[q.id] || '<i>Sin respuesta</i>'}</li>`).join('');
+                    card.innerHTML = `<strong>${idx + 1}. ${q.label}</strong><ul style="margin:8px 0 0 0; padding-left:18px; font-size:0.88rem; color:#334155;">${listItems}</ul>`;
+                }
+                container.appendChild(card);
+            });
+        }
+
+        function clearAllResponses() {
+            aeroAudio.playClick();
+            savedResponses = [];
+            localStorage.removeItem('hath_form_responses');
+            updateResponseBadge();
+            renderStatsMode();
+            showStatus('🗑️ Historial de respuestas eliminado.');
+        }
+
+        function updateResponseBadge() {
+            document.getElementById('responseCountBadge').innerText = savedResponses.length;
+        }
+
+        function saveFormLocallySilent() {
+            formData.title = document.getElementById('formTitle').value;
+            formData.description = document.getElementById('formDesc').value;
+            localStorage.setItem('hath_form_data', JSON.stringify(formData));
+        }
+
+        function openExitModal() {
+            aeroAudio.playClick();
+            document.getElementById('exitModal').style.display = 'flex';
+        }
+
+        function closeExitModal() {
+            aeroAudio.playClick();
+            document.getElementById('exitModal').style.display = 'none';
+        }
+
+        function executeExit() {
+            aeroAudio.playClick();
+            window.location.href = '../index.html';
+        }
+    </script>
+</body>
+</html>

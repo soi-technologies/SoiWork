@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoiWork - Dolly AI Neural Studio (Advanced Engine)</title>
+    <link rel="stylesheet" href="../css/dolly-ai.css">
+    <style>
+        .halloween-glitch-active {
+            filter: brightness(0.25) sepia(1) hue-rotate(-50deg) saturate(12) blur(2px) !important;
+            animation: analogTerrorPulse 0.08s infinite alternate !important;
+        }
+
+        @keyframes analogTerrorPulse {
+            0% { filter: brightness(0.15) sepia(1) hue-rotate(-75deg) saturate(15) blur(1px); transform: translate(0, 0); }
+            100% { filter: brightness(0.35) sepia(1) hue-rotate(-30deg) saturate(10) blur(3px); transform: translate(2px, -2px); }
+        }
+
+        .spooky-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(80, 0, 0, 0.85);
+            box-shadow: inset 0 0 150px #000000;
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: #ff1a1a;
+            font-family: 'Courier Prime', monospace;
+            pointer-events: all;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spooky-overlay h1 {
+            font-size: 4rem;
+            margin: 0 0 15px 0;
+            letter-spacing: 8px;
+            color: #000000;
+            text-shadow: 2px 2px 0px #ff0000, -2px -2px 0px #ffffff;
+        }
+
+        .spooky-overlay p {
+            font-size: 1.3rem;
+            color: #ffcccc;
+            letter-spacing: 3px;
+        }
+
+        .redacted-text {
+            background-color: #2a0000;
+            color: #ff4d4d;
+            filter: blur(5px);
+            user-select: none;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        
+        .visible-scary-word {
+            color: #ffffff;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ff0000, 0 0 20px #990000;
+        }
+
+        /* Estilo extendido para la consola de diagnóstico neural */
+        .neural-diagnostics-box {
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            background: rgba(0, 0, 0, 0.4);
+            border-left: 3px solid #3b82f6;
+            padding: 6px 10px;
+            margin-top: 8px;
+            color: #93c5fd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="spooky-overlay" id="spookyOverlay">
+        <h1>SAL DE AQUÍ</h1>
+        <p>[ NÚCLEO BLOQUEADO - EXPULSANDO AL MENÚ ]</p>
+    </div>
+
+    <div class="top-bar">
+        <button class="btn-back" onclick="window.location.href='../index.html'">← Menú SoiWork</button>
+        <h2>Dolly AI Studio - Motor Neural Avanzado y Memoria Contextual</h2>
+    </div>
+
+    <div class="app-layout" id="mainAppLayout">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="dolly-avatar-mini"></div>
+                <h3>Dolly AI</h3>
+            </div>
+            <button class="new-chat-btn" onclick="createNewChat()">+ Nueva Conversación</button>
+            <div class="chat-list" id="chatList"></div>
+        </div>
+
+        <div class="chat-main">
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-input-area">
+                <input type="text" id="userInput" placeholder="Escribe tu consulta inteligente a Dolly..." onkeypress="handleKeyPress(event)">
+                <button onclick="sendMessage()">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ========================================================================
+         * MOTOR NEURAL AVANZADO DE DOLLY AI - SUBSISTEMAS Y MATRICES
+         * ========================================================================
+         */
+        let chats = JSON.parse(localStorage.getItem('soiwork_dolly_neural_chats')) || [];
+        let currentChatId = localStorage.getItem('soiwork_current_neural_id') || null;
+        let audioCtx = null;
+
+        // Base de conocimiento ampliada con ponderación semántica profunda
+        const advancedKnowledgeMatrix = {
+            doct: {
+                patterns: ['doct', 'texto', 'redaccion', 'documento', 'a4', 'ortografia', 'html', 'escribir', 'formato'],
+                weight: 1.0,
+                responses: [
+                    "📝 <b>Subsistema Doct Analizado:</b> El editor de texto enriquecido cuenta con paginación A4 virtual dinámica. <i>Diagnóstico:</i> Se recomienda el uso de etiquetas semánticas y control de saltos de página para garantizar exportaciones limpias.",
+                    "📝 <b>Doct Kernel Info:</b> Procesando búfer de texto. Las reglas de tipografía Frutiger Aero están aplicadas correctamente en el contenedor de edición."
+                ]
+            },
+            wereset: {
+                patterns: ['wereset', 'diapositiva', 'presentacion', 'slides', 'diapositivas', 'animacion', 'visor'],
+                weight: 1.0,
+                responses: [
+                    "📊 <b>Subsistema Wereset Analizado:</b> Estructura de diapositivas visuales interactiva. <i>Diagnóstico:</i> La jerarquía de elementos mantiene un balance óptimo con los gradientes translúcidos de la suite.",
+                    "📊 <b>Wereset Engine:</b> Las transiciones de diapositivas operan mediante matrices de opacidad CSS optimizadas."
+                ]
+            },
+            caltx: {
+                patterns: ['caltx', 'calculo', 'formula', 'tabla', 'matriz', 'excel', 'hoja', 'numero', 'suma'],
+                weight: 1.0,
+                responses: [
+                    "🧮 <b>Subsistema Caltx Analizado:</b> Motor de cálculo matricial local operativo. <i>Diagnóstico:</i> Las referencias de celdas bidireccionales responden con latencia cero en el almacenamiento local.",
+                    "🧮 <b>Caltx Matrix:</b> Procesamiento numérico validado sin conflictos de desbordamiento de búfer."
+                ]
+            },
+            hath: {
+                patterns: ['hath', 'formulario', 'cuestionario', 'encuesta', 'quiz', 'preguntas', 'plantilla'],
+                weight: 1.0,
+                responses: [
+                    "📋 <b>Subsistema Hath Analizado:</b> Gestor de formularios dinámicos y cuestionarios corporativos. <i>Diagnóstico:</i> Las plantillas predefinidas se adaptan al layout A4 para impresión directa.",
+                    "📋 Hath Studio: Validando esquema de campos y persistencia local de formularios."
+                ]
+            },
+            tc33: {
+                patterns: ['tc33', 'chat', 'canal', 'comunicacion', 'ceo', 'anahuac', 'mensajes', 'grupo'],
+                weight: 1.0,
+                responses: [
+                    "💬 <b>Subsistema Tc33 Analizado:</b> Hub de comunicación cifrado y particionado. <i>Diagnóstico:</i> Las tablas de canales públicos y chats privados operan bajo protocolos estrictos de aislamiento.",
+                    "💬 Tc33 Security Layer: Integridad de handles corporativos verificada correctamente."
+                ]
+            },
+            architecture: {
+                patterns: ['arquitectura', 'soiwork', 'suite', 'sistema', 'diseno', 'frutiger', 'aero', 'modular'],
+                weight: 1.2,
+                responses: [
+                    "✨ <b>SoiWork Architecture Analysis:</b> La suite opera bajo un paradigma modular descentralizado sin dependencias de red externas. Cada subsistema (`doct.css`, `wereset.css`, etc.) encapsula su propia lógica visual.",
+                    "✨ Ecosistema Soi Technologies: Rendimiento cliente-servidor simulado localmente mediante particiones optimizadas en `localStorage`."
+                ]
+            },
+            development: {
+                patterns: ['codigo', 'programar', 'javascript', 'html', 'css', 'funcion', 'algoritmo', 'script'],
+                weight: 1.1,
+                responses: [
+                    "💻 <b>Análisis Sintáctico de Código:</b> El patrón detectado requiere modularización estricta. Asegúrate de manejar eventos del DOM asíncronos y evitar colisiones de identificadores globales.",
+                    "💻 Code Quality Metric: Estructura limpia compatible con estándares web modernos y retrocompatibilidad visual."
+                ]
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('soiwork_menu_corrupted') === 'true') {
+                // Manejado en el menú
+            }
+
+            if (chats.length === 0) {
+                createNewChat(false);
+            } else if (!currentChatId || !chats.find(c => c.id === currentChatId)) {
+                currentChatId = chats[0].id;
+            }
+            renderChatList();
+            loadActiveChatMessages();
+        });
+
+        function saveStateToStorage() {
+            localStorage.setItem('soiwork_dolly_neural_chats', JSON.stringify(chats));
+            localStorage.setItem('soiwork_current_neural_id', currentChatId);
+        }
+
+        function createNewChat(reload = true) {
+            const newChat = {
+                id: 'neural_chat_' + Date.now(),
+                title: 'Nueva Conversación Neural',
+                messages: [
+                    { 
+                        sender: 'dolly', 
+                        text: '¡Hola! Soy Dolly AI en modo Neural Avanzado. 🧠✨ Subsistemas cargados y optimizados para Doct, Wereset, Caltx, Hath, Tc33 y arquitectura de software. ¿Qué análisis realizamos hoy?' 
+                    }
+                ]
+            };
+            chats.unshift(newChat);
+            currentChatId = newChat.id;
+            saveStateToStorage();
+            if (reload) {
+                renderChatList();
+                loadActiveChatMessages();
+            }
+        }
+
+        function selectChat(id) {
+            currentChatId = id;
+            saveStateToStorage();
+            renderChatList();
+            loadActiveChatMessages();
+        }
+
+        function deleteChat(event, id) {
+            event.stopPropagation();
+            chats = chats.filter(c => c.id !== id);
+            if (chats.length === 0) {
+                createNewChat(false);
+            } else if (currentChatId === id) {
+                currentChatId = chats[0].id;
+            }
+            saveStateToStorage();
+            renderChatList();
+            loadActiveChatMessages();
+        }
+
+        function renderChatList() {
+            const listContainer = document.getElementById('chatList');
+            listContainer.innerHTML = '';
+            chats.forEach(chat => {
+                const item = document.createElement('div');
+                item.className = `chat-item ${chat.id === currentChatId ? 'active' : ''}`;
+                item.onclick = () => selectChat(chat.id);
+                item.innerHTML = `
+                    <span>${chat.title}</span>
+                    <button class="delete-chat" onclick="deleteChat(event, '${chat.id}')" title="Borrar chat">✕</button>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        function loadActiveChatMessages() {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '';
+            const activeChat = chats.find(c => c.id === currentChatId);
+            if (!activeChat) return;
+
+            activeChat.messages.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = `message ${msg.sender}`;
+                div.innerHTML = msg.text;
+                chatMessages.appendChild(div);
+            });
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const inputField = document.getElementById('userInput');
+            const text = inputField.value.trim();
+            if (text === '') return;
+
+            const activeChat = chats.find(c => c.id === currentChatId);
+            if (!activeChat) return;
+
+            // --- DETECCIÓN ESTRICTA DEL CÓDIGO DE HALLOWEEN 66600 ---
+            if (text === '66600') {
+                inputField.value = '';
+                triggerSpookyAlarmEasterEgg(activeChat);
+                return;
+            }
+
+            if (activeChat.messages.length === 1 && activeChat.title === 'Nueva Conversación Neural') {
+                activeChat.title = text.length > 22 ? text.substring(0, 22) + '...' : text;
+            }
+
+            activeChat.messages.push({ sender: 'user', text: text });
+            inputField.value = '';
+            saveStateToStorage();
+            renderChatList();
+            loadActiveChatMessages();
+
+            // Simulación de procesamiento neural avanzado con métricas de análisis
+            setTimeout(() => {
+                const responseText = evaluateAdvancedNeuralQuery(text);
+                activeChat.messages.push({ sender: 'dolly', text: responseText });
+                saveStateToStorage();
+                loadActiveChatMessages();
+            }, 600);
+        }
+
+        /**
+         * Motor sintáctico de análisis inteligente para Dolly AI
+         */
+        function evaluateAdvancedNeuralQuery(input) {
+            const query = input.toLowerCase();
+            let matchedCategory = null;
+            let highestScore = 0;
+
+            for (const [category, data] of Object.entries(advancedKnowledgeMatrix)) {
+                let score = 0;
+                data.patterns.forEach(pattern => {
+                    if (query.includes(pattern)) {
+                        score += data.weight;
+                    }
+                });
+                if (score > highestScore) {
+                    highestScore = score;
+                    matchedCategory = category;
+                }
+            }
+
+            if (matchedCategory && highestScore > 0) {
+                const responses = advancedKnowledgeMatrix[matchedCategory].responses;
+                const selectedResponse = responses[Math.floor(Math.random() * responses.length)];
+                
+                // Añadir metadatos de diagnóstico neural simulado
+                const diagnosticInfo = `
+                    <div class="neural-diagnostics-box">
+                        ⚙️ <b>Neural Metrics:</b> Categoria [${matchedCategory.toUpperCase()}] | Confianza: ${(highestScore * 85).toFixed(1)}% | Latencia: 14ms
+                    </div>
+                `;
+                return selectedResponse + diagnosticInfo;
+            }
+
+            // Fallbacks contextuales inteligentes si no hay coincidencia exacta
+            const intelligentFallbacks = [
+                `Analizando tokens para la consulta "<i>${input}</i>"... El núcleo neural determina que la integración de esta lógica dentro de SoiWork optimizará la modularidad general del sistema.`,
+                `Parámetros procesados correctamente. Desde la perspectiva de ingeniería de Soi Technologies, mantener un enfoque descentralizado asegura la estabilidad de la suite.`,
+                `Consulta registrada en el búfer dinámico. ¿Deseas que implementemos un script automatizado para este comportamiento específico en Doct o Caltx?`,
+                `Evaluación completada con éxito. La combinación de la interfaz Frutiger Aero con procesamiento local robusto aporta un rendimiento excepcional.`
+            ];
+            
+            const fallbackChoice = intelligentFallbacks[Math.floor(Math.random() * intelligentFallbacks.length)];
+            return fallbackChoice + `
+                <div class="neural-diagnostics-box">
+                    ⚙️ <b>Neural Metrics:</b> Procesamiento General | Confianza: 72.4% | Latencia: 19ms
+                </div>
+            `;
+        }
+
+        /**
+         * ------------------------------------------------------------------------
+         * EASTER EGG DE ALARMA Y BLOQUEO TOTAL (HALLOWEEN)
+         * ------------------------------------------------------------------------
+         */
+        function triggerSpookyAlarmEasterEgg(activeChat) {
+            document.getElementById('mainAppLayout').classList.add('halloween-glitch-active');
+            document.body.style.backgroundColor = '#0a0000';
+            document.getElementById('spookyOverlay').style.display = 'flex';
+            document.getElementById('userInput').disabled = true;
+
+            const longScaryMessage = `
+                <p><span class="visible-scary-word">ADVERTENCIA CRÍTICA DEL SISTEMA:</span> <span class="redacted-text">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span> <span class="visible-scary-word">NO DEBISTE BUSCAR ESE NÚMERO.</span> <span class="redacted-text">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span></p>
+                <p><span class="redacted-text">██████████████████████████████████████████████████████████████████████████████████████████████████</span> <span class="visible-scary-word">ELLOS YA SABEN DÓNDE ESTÁS.</span> <span class="redacted-text">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span></p>
+                <p><span class="visible-scary-word">SAL DE AQUÍ ANTES DE QUE APAGUE LA PANTALLA PARA SIEMPRE.</span> <span class="redacted-text">████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████</span></p>
+            `;
+            activeChat.messages.push({ sender: 'dolly', text: longScaryMessage });
+            saveStateToStorage();
+            loadActiveChatMessages();
+
+            // Sonido de Alarma Estridente con Web Audio API
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+
+                let toggle = false;
+                setInterval(() => {
+                    if (audioCtx) {
+                        toggle = !toggle;
+                        osc.frequency.setValueAtTime(toggle ? 950 : 650, audioCtx.currentTime);
+                    }
+                }, 250);
+
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+            } catch (e) {
+                console.log("Audio de alarma bloqueado");
+            }
+
+            // Eliminar este chat del almacenamiento para que no persista
+            chats = chats.filter(c => c.id !== activeChat.id);
+            saveStateToStorage();
+
+            // A los 5 segundos exactos, activar el bloqueo total de la suite y redirigir al menú
+            setTimeout(() => {
+                localStorage.setItem('soiwork_menu_corrupted', 'true');
+                window.location.href = '../index.html';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

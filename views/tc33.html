@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoiWork - Tc33 (Hub Comunitario y Colaboración)</title>
+    <link rel="stylesheet" href="../css/tc33.css">
+</head>
+<body class="tc33-background">
+
+    <!-- MODAL DE INGRESO (CON DETECCIÓN DINÁMICA DE CEO) -->
+    <div class="auth-overlay" id="authOverlay">
+        <div class="auth-box">
+            <h3>Conectar a Tc33</h3>
+            <p>Elige tu nombre de usuario o apodo corporativo.<br><i>Nota: El acceso gerencial requiere clave de seguridad.</i></p>
+            
+            <input type="text" id="usernameInput" class="auth-input" placeholder="Ej. Anonimous_99 o DevGuy" oninput="checkCeoInput(this.value)">
+            
+            <!-- Campo de contraseña integrado para el CEO -->
+            <div id="ceoPasswordContainer" style="display: none; margin-bottom: 15px;">
+                <input type="password" id="ceoPasswordInput" class="auth-input" placeholder="Ingresa la contraseña de CEO">
+            </div>
+
+            <button class="auth-btn" onclick="registerUser()">Entrar al Hub</button>
+        </div>
+    </div>
+
+    <!-- MODAL PARA CREAR NUEVO CHAT PRIVADO / GRUPO -->
+    <div class="auth-overlay" id="createGroupModal" style="display: none;">
+        <div class="auth-box">
+            <h3>Iniciar Conversación o Grupo</h3>
+            <p>Busca e introduce el nombre de usuario con el que te quieres comunicar:</p>
+            <input type="text" id="targetUserInput" class="auth-input" placeholder="Nombre de usuario exacto">
+            <div style="display: flex; gap: 10px;">
+                <button class="auth-btn" onclick="createPrivateChat()" style="background: #22c55e;">Crear / Abrir</button>
+                <button class="auth-btn" onclick="closeCreateGroupModal()" style="background: #ef4444;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PARA AÑADIR OTRO USUARIO AL GRUPO -->
+    <div class="auth-overlay" id="addMemberModal" style="display: none;">
+        <div class="auth-box">
+            <h3>Añadir Usuario al Grupo</h3>
+            <p>Escribe el nombre del usuario adicional que deseas incorporar:</p>
+            <input type="text" id="newMemberInput" class="auth-input" placeholder="Nombre de usuario">
+            <div style="display: flex; gap: 10px;">
+                <button class="auth-btn" onclick="confirmAddMember()" style="background: #22c55e;">Añadir</button>
+                <button class="auth-btn" onclick="closeAddMemberModal()" style="background: #ef4444;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BARRA SUPERIOR -->
+    <div class="top-bar">
+        <button class="btn-back" onclick="window.location.href='../index.html'">← Menú SoiWork</button>
+        <h2>Tc33 - Centro de Comunicación y Hilos de Discusión</h2>
+    </div>
+
+    <div class="app-layout">
+        <!-- Sidebar dividido en dos paneles independientes -->
+        <div class="sidebar">
+            <!-- Panel 1: Canales Públicos -->
+            <div class="sidebar-section-title">Canales Públicos</div>
+            <div class="channel-list">
+                <div class="nav-item active" onclick="switchChannel('general', 'Canal General (Debate Libre)', 'channel')" id="nav-general">💬 General / Hub Abierto</div>
+                <div class="nav-item" onclick="switchChannel('anuncios', 'Anuncios Oficiales [CEO]', 'channel')" id="nav-anuncios">📢 Anuncios del CEO</div>
+                <div class="nav-item" onclick="switchChannel('desarrollo', 'Desarrollo SoiWork', 'channel')" id="nav-desarrollo">🛠️ Desarrollo Suite</div>
+            </div>
+
+            <!-- Panel 2: Chats Privados / Grupos -->
+            <div class="sidebar-section-title" style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+                <span>Chats Privados / Grupos</span>
+                <button onclick="openCreateGroupModal()" title="Crear grupo o chat" style="background:var(--aero-tc33-main); border:1px solid #fff; color:#fff; border-radius:4px; cursor:pointer; font-size:0.75rem; padding:2px 6px; font-weight:bold;">+ Nuevo</button>
+            </div>
+            <div class="direct-list" id="directListContainer">
+                <!-- Se cargan dinámicamente los chats directos -->
+            </div>
+
+            <div class="user-profile-bar">
+                <span id="displayUsername">Usuario: -</span>
+                <button onclick="logoutUser()" style="background:none; border:none; color:#f87171; cursor:pointer; font-weight:bold;">Salir</button>
+            </div>
+        </div>
+
+        <!-- Contenido Principal -->
+        <div class="main-content">
+            <div class="feed-header">
+                <h3 id="currentChannelTitle">Canal General (Debate Libre)</h3>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button id="addGroupMemberBtn" onclick="openAddMemberModal()" style="display: none; background: rgba(255,255,255,0.3); border: 1px solid #fff; color: #fff; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: bold;">+ Añadir Miembro</button>
+                    <span style="font-size: 0.8rem; font-family:'Courier Prime', monospace; color:#e0f2fe;" id="postCountBadge">0 hilos</span>
+                </div>
+            </div>
+
+            <!-- Publicador -->
+            <div class="post-creator-box">
+                <textarea id="postContent" placeholder="Escribe tu mensaje, sugerencia o abre un hilo nuevo..."></textarea>
+                <button class="post-submit-btn" onclick="submitPost()">Publicar Hilo / Mensaje</button>
+            </div>
+
+            <!-- Feed de publicaciones -->
+            <div class="posts-feed" id="postsFeed">
+                <!-- Contenido dinámico -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = localStorage.getItem('tc33_current_user') || null;
+        let currentChannel = 'general';
+        let currentChannelType = 'channel';
+        let currentChannelName = 'Canal General (Debate Libre)';
+        
+        let db = JSON.parse(localStorage.getItem('tc33_database')) || {
+            channels: {
+                general: [
+                    { id: 1, author: "Anonimous_42", text: "¡Hola a todos! Este sistema híbrido está brutal para tirar ideas.", time: "2026-06-06 12:00" }
+                ],
+                anuncios: [
+                    { id: 2, author: "Soi Technologies [CEO]", text: "Primera publicacion, Espero que a los usuarios de SoiWork le guste el sistema, Digame si hay problemas o errores en el sistema", time: "2026-11-03 18:23", isCeo: true }
+                ],
+                desarrollo: [
+                    { id: 3, author: "CoderX", text: "¿Alguien testeando los módulos con la nueva interfaz de cristal?", time: "2026-06-06 11:30" }
+                ]
+            },
+            directs: {
+                "dm_Equipo_Interno": {
+                    name: "Equipo Interno",
+                    members: ["TeamLead", "Soi Technologies [CEO]"],
+                    messages: [
+                        { id: 4, author: "TeamLead", text: "Reportando que la sincronización en localStorage funciona impecable.", time: "2026-06-06 09:15" }
+                    ]
+                }
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (!currentUser) {
+                document.getElementById('authOverlay').style.display = 'flex';
+            } else {
+                document.getElementById('authOverlay').style.display = 'none';
+                document.getElementById('displayUsername').innerText = `User: ${currentUser}`;
+            }
+            renderDirectList();
+            renderFeed();
+        });
+
+        function checkCeoInput(val) {
+            const lower = val.toLowerCase();
+            const passwordContainer = document.getElementById('ceoPasswordContainer');
+            if (lower.includes('soi technologies') || lower.includes('soitechnologies')) {
+                passwordContainer.style.display = 'block';
+            } else {
+                passwordContainer.style.display = 'none';
+            }
+        }
+
+        function registerUser() {
+            const rawName = document.getElementById('usernameInput').value.trim();
+            if (!rawName) {
+                alert('Por favor ingresa un nombre de usuario o apodo.');
+                return;
+            }
+
+            const lowerName = rawName.toLowerCase();
+            const isTryingToBeCeo = lowerName.includes('soi technologies') || lowerName.includes('soitechnologies');
+            
+            if (isTryingToBeCeo) {
+                const ceoPassword = document.getElementById('ceoPasswordInput').value;
+                if (ceoPassword !== 'SoiTcr20256%#Lb') {
+                    alert('❌ Contraseña corporativa incorrecta. Suplantación de identidad bloqueada.');
+                    return;
+                }
+                currentUser = "Soi Technologies [CEO]";
+            } else {
+                if (lowerName.includes(' ') && !lowerName.includes('anon') && !lowerName.includes('dev')) {
+                    alert('⚠️ Por privacidad en Tc33, no puedes usar nombres reales ni espacios. Elige un apodo (Ej. Hacker_01).');
+                    return;
+                }
+                currentUser = rawName;
+            }
+
+            localStorage.setItem('tc33_current_user', currentUser);
+            document.getElementById('authOverlay').style.display = 'none';
+            document.getElementById('displayUsername').innerText = `User: ${currentUser}`;
+            renderDirectList();
+            renderFeed();
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('tc33_current_user');
+            currentUser = null;
+            document.getElementById('usernameInput').value = '';
+            document.getElementById('ceoPasswordInput').value = '';
+            document.getElementById('ceoPasswordContainer').style.display = 'none';
+            document.getElementById('authOverlay').style.display = 'flex';
+        }
+
+        function switchChannel(channelKey, channelTitle, type) {
+            currentChannel = channelKey;
+            currentChannelName = channelTitle;
+            currentChannelType = type;
+            
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            const activeEl = document.getElementById('nav-' + channelKey);
+            if (activeEl) activeEl.classList.add('active');
+
+            document.getElementById('currentChannelTitle').innerText = channelTitle;
+            
+            const addBtn = document.getElementById('addGroupMemberBtn');
+            if (type === 'direct') {
+                addBtn.style.display = 'block';
+            } else {
+                addBtn.style.display = 'none';
+            }
+
+            renderFeed();
+        }
+
+        function renderDirectList() {
+            const container = document.getElementById('directListContainer');
+            container.innerHTML = '';
+
+            if (!db.directs) db.directs = {};
+
+            for (let dmKey in db.directs) {
+                const dmObj = db.directs[dmKey];
+                if (dmObj.members && dmObj.members.includes(currentUser)) {
+                    const item = document.createElement('div');
+                    item.className = `nav-item ${currentChannel === dmKey ? 'active' : ''}`;
+                    item.id = 'nav-' + dmKey;
+                    item.onclick = () => switchChannel(dmKey, dmObj.name, 'direct');
+                    item.innerHTML = `<span>🔒 ${dmObj.name}</span>`;
+                    container.appendChild(item);
+                }
+            }
+        }
+
+        function openCreateGroupModal() { document.getElementById('createGroupModal').style.display = 'flex'; }
+        function closeCreateGroupModal() { document.getElementById('createGroupModal').style.display = 'none'; }
+        
+        function openAddMemberModal() { document.getElementById('addMemberModal').style.display = 'flex'; }
+        function closeAddMemberModal() { document.getElementById('addMemberModal').style.display = 'none'; }
+
+        function createPrivateChat() {
+            const targetUser = document.getElementById('targetUserInput').value.trim();
+            if (!targetUser) {
+                alert('Ingresa el nombre del usuario.');
+                return;
+            }
+            if (targetUser === currentUser) {
+                alert('No puedes iniciar un chat privado contigo mismo.');
+                return;
+            }
+
+            const dmKey = 'dm_' + [currentUser, targetUser].sort().join('_').replace(/[^a-zA-Z0-9]/g, '_');
+            
+            if (!db.directs[dmKey]) {
+                db.directs[dmKey] = {
+                    name: `${currentUser} & ${targetUser}`,
+                    members: [currentUser, targetUser],
+                    messages: []
+                };
+                localStorage.setItem('tc33_database', JSON.stringify(db));
+            }
+
+            closeCreateGroupModal();
+            document.getElementById('targetUserInput').value = '';
+            renderDirectList();
+            switchChannel(dmKey, db.directs[dmKey].name, 'direct');
+        }
+
+        function confirmAddMember() {
+            const newMember = document.getElementById('newMemberInput').value.trim();
+            if (!newMember) {
+                alert('Ingresa un nombre de usuario válido.');
+                return;
+            }
+
+            if (currentChannelType === 'direct' && db.directs[currentChannel]) {
+                if (db.directs[currentChannel].members.includes(newMember)) {
+                    alert('El usuario ya forma parte de este grupo.');
+                    return;
+                }
+                db.directs[currentChannel].members.push(newMember);
+                db.directs[currentChannel].name += ` & ${newMember}`;
+                localStorage.setItem('tc33_database', JSON.stringify(db));
+
+                closeAddMemberModal();
+                document.getElementById('newMemberInput').value = '';
+                switchChannel(currentChannel, db.directs[currentChannel].name, 'direct');
+                renderDirectList();
+            }
+        }
+
+        function submitPost() {
+            const textVal = document.getElementById('postContent').value.trim();
+            if (!textVal) return;
+
+            const now = new Date();
+            const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+            const newPost = {
+                id: Date.now(),
+                author: currentUser,
+                text: textVal,
+                time: timeStr
+            };
+
+            if (currentChannelType === 'channel') {
+                if (!db.channels[currentChannel]) db.channels[currentChannel] = [];
+                db.channels[currentChannel].unshift(newPost);
+            } else if (currentChannelType === 'direct') {
+                if (!db.directs[currentChannel].messages) db.directs[currentChannel].messages = [];
+                db.directs[currentChannel].messages.unshift(newPost);
+            }
+
+            localStorage.setItem('tc33_database', JSON.stringify(db));
+            document.getElementById('postContent').value = '';
+            renderFeed();
+        }
+
+        function renderFeed() {
+            const feedContainer = document.getElementById('postsFeed');
+            feedContainer.innerHTML = '';
+
+            let messages = [];
+            if (currentChannelType === 'channel') {
+                messages = db.channels[currentChannel] || [];
+            } else if (currentChannelType === 'direct' && db.directs[currentChannel]) {
+                messages = db.directs[currentChannel].messages || [];
+            }
+
+            document.getElementById('postCountBadge').innerText = `${messages.length} mensajes`;
+
+            if (messages.length === 0) {
+                feedContainer.innerHTML = `<div style="text-align:center; color:#e0f2fe; margin-top:30px; font-style:italic;">No hay mensajes aquí aún. ¡Empieza la conversación!</div>`;
+                return;
+            }
+
+            messages.forEach(msg => {
+                const card = document.createElement('div');
+                card.className = 'thread-card';
+
+                const isCeoTag = msg.author.includes('[CEO]') || msg.author.toLowerCase().includes('soi technologies');
+                const authorClass = isCeoTag ? 'thread-author ceo' : 'thread-author';
+
+                card.innerHTML = `
+                    <div class="thread-meta">
+                        <span class="${authorClass}">${msg.author}</span>
+                        <span>${msg.time}</span>
+                    </div>
+                    <div class="thread-text">${escapeHtml(msg.text)}</div>
+                `;
+                feedContainer.appendChild(card);
+            });
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+    </script>
+</body>
+</html>

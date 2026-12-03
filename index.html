@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoiWork - Suite Frutiger Aero</title>
+    <!-- El diseño se maneja estrictamente desde main.css -->
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+    <!-- BARRA SUPERIOR DE PERFIL -->
+    <div class="soi-profile-bar" id="soiProfileBar">
+        <div class="soi-avatar-circle" id="headerAvatar">👤</div>
+        <div class="soi-profile-info">
+            <span class="soi-profile-name" id="headerUsername">Invitado</span>
+            <span class="soi-profile-role" id="headerStatus">Modo local sin cuenta</span>
+        </div>
+        <button class="soi-profile-btn" onclick="openProfileModal()">⚙️ Perfil</button>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL DEL MENÚ -->
+    <div class="main-container">
+        <h1>SoiWork Suite</h1>
+        <p class="subtitle">Entorno de oficina y productividad Frutiger Aero. Creado por Soi Technologies© (2026)</p>
+
+        <div class="tools-grid">
+            <!-- Tarjetas activas -->
+            <a href="views/hath.html" class="tool-card card-hath">
+                <h2>Hath</h2>
+                <p>Creador de formularios y cuestionarios interactivos con autoevaluación.</p>
+            </a>
+            <a href="views/doct.html" class="tool-card card-doct">
+                <h2>Doct</h2>
+                <p>Procesador de textos clásico con estilos glossy e impresión profesional.</p>
+            </a>
+            <a href="views/weseret.html" class="tool-card card-wereset">
+                <h2>Weseret</h2>
+                <p>Terminal de acceso rápido y utilidades multimedia del sistema operativo.</p>
+            </a>
+            <a href="views/caltx.html" class="tool-card card-caltx">
+                <h2>Caltx</h2>
+                <p>Calculadora científica avanzada con pieles y efectos de sonido retro.</p>
+            </a>
+            <!-- BLOQUEADAS / PRÓXIMAMENTE (Dolly AI y TC33) -->
+            <div class="tool-card" style="opacity: 0.6; cursor: not-allowed; background: rgba(100, 116, 139, 0.3);" onclick="alert('Esta aplicación estará disponible próximamente.')">
+                <h2>Dolly AI <span style="font-size: 0.7rem; background: #eab308; color: #0f172a; padding: 2px 6px; border-radius: 4px;">Próximamente</span></h2>
+                <p>Asistente virtual inteligente en desarrollo para la suite SoiWork Pro.</p>
+            </div>
+            <div class="tool-card" style="opacity: 0.6; cursor: not-allowed; background: rgba(100, 116, 139, 0.3);" onclick="alert('Esta aplicación estará disponible próximamente.')">
+                <h2>TC33 <span style="font-size: 0.7rem; background: #eab308; color: #0f172a; padding: 2px 6px; border-radius: 4px;">Próximamente</span></h2>
+                <p>Centro multimedia y entretenimiento retro con atmósfera de los 2000.</p>
+            </div>
+            <!-- Tarjeta del Canal de YouTube de Soi Technologies -->
+            <a href="https://www.youtube.com/@SoiTechnologies" target="_blank" class="tool-card card-youtube">
+                <h2>▶️ Soi Technologies</h2>
+                <p>Visita el canal de YouTube de novedades y contenido de la empresa para SoiWork o otros proyectos indie.</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- MODAL DE PERFIL (VISTA PÚBLICA / VISTA DE EDICIÓN CON BOTÓN X) -->
+    <div class="soi-modal-overlay" id="profileModal">
+        <div class="soi-modal-box soi-nitro-modal">
+            
+            <!-- BOTÓN CLÁSICO DE CIERRE (X) -->
+            <button class="soi-close-btn" onclick="closeProfileModal()">×</button>
+
+            <!-- FASE 1: VISTA PÚBLICA DEL PERFIL -->
+            <div id="profileViewMode" class="profile-view-card">
+                <div class="profile-view-banner" id="publicBanner" style="background: linear-gradient(135deg, #0284c7, #7c3aed);">
+                    <div class="profile-view-avatar" id="publicAvatar">🌐</div>
+                </div>
+                <div class="profile-view-details">
+                    <h2 class="profile-view-name" id="publicUsername">Invitado</h2>
+                    <p class="profile-view-status" id="publicRoleText">Modo local sin cuenta</p>
+                    
+                    <button class="profile-edit-trigger-btn" onclick="switchToEditMode()">✏️ Editar perfil</button>
+                </div>
+            </div>
+
+            <!-- FASE 2: VISTA DE EDICIÓN (OCULTA POR DEFECTO) -->
+            <div id="profileEditMode" style="display: none;">
+                <div class="nitro-banner-preview" id="modalBannerPreview" style="background: linear-gradient(135deg, #0284c7, #7c3aed);">
+                    <div class="nitro-avatar-preview" id="modalAvatarPreview">🌐</div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <h3 style="margin: 0; font-size: 1.1rem; color: #0369a1;">⚙️ Editar Perfil Pro</h3>
+                    <button onclick="switchToViewMode()" style="background: none; border: none; color: #64748b; font-size: 0.8rem; cursor: pointer; font-weight: bold;">⬅️ Volver</button>
+                </div>
+                <p style="margin: 0 0 12px 0; font-size: 0.78rem; color: #475569;">
+                    Personaliza tu identidad con avatares e imágenes de banner locales.
+                </p>
+
+                <label class="nitro-section-title">Nombre de usuario / Apodo:</label>
+                <input type="text" id="inputProfileName" class="nitro-input" placeholder="Ej. Alex_Aero">
+
+                <label class="nitro-section-title">Avatar e Imagen de Banner:</label>
+                <div class="nitro-upload-btn-container">
+                    <label class="nitro-file-label">
+                        📷 Subir Icono
+                        <input type="file" id="inputAvatarFile" class="nitro-hidden-input" accept="image/*" onchange="loadLocalImage(event, 'avatar')">
+                    </label>
+                    <label class="nitro-file-label">
+                        🖼️ Subir Banner
+                        <input type="file" id="inputBannerFile" class="nitro-hidden-input" accept="image/*" onchange="loadLocalImage(event, 'banner')">
+                    </label>
+                </div>
+
+                <label class="nitro-section-title">O elige un Banner Decorativo:</label>
+                <div class="banner-options-grid">
+                    <div class="banner-opt selected" style="background: linear-gradient(135deg, #0284c7, #7c3aed);" onclick="selectBanner(this, 'linear-gradient(135deg, #0284c7, #7c3aed)')"></div>
+                    <div class="banner-opt" style="background: linear-gradient(135deg, #059669, #38bdf8);" onclick="selectBanner(this, 'linear-gradient(135deg, #059669, #38bdf8)')"></div>
+                    <div class="banner-opt" style="background: linear-gradient(135deg, #ea580c, #db2777);" onclick="selectBanner(this, 'linear-gradient(135deg, #ea580c, #db2777)')"></div>
+                    <div class="banner-opt" style="background: linear-gradient(135deg, #1e293b, #475569);" onclick="selectBanner(this, 'linear-gradient(135deg, #1e293b, #475569)')"></div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; border-top: 1px solid #e2e8f0; padding-top: 10px; margin-top: 8px;">
+                    <button onclick="switchToGuest()" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 0.75rem; cursor: pointer;">
+                        🚶 Modo Invitado
+                    </button>
+                    <div style="display: flex; gap: 6px;">
+                        <button onclick="closeProfileModal()" style="background: #e2e8f0; color: #1e293b; border: none; padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 0.75rem; cursor: pointer;">
+                            Cancelar
+                        </button>
+                        <button onclick="saveUserProfile()" style="background: linear-gradient(180deg, #38bdf8, #0284c7); color: white; border: none; padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 0.75rem; cursor: pointer; box-shadow: 0 3px 8px rgba(2, 132, 199, 0.35);">
+                            💾 Guardar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- LÓGICA DE GESTIÓN DE VISTAS (PÚBLICO Y EDICIÓN) -->
+    <script>
+        let selectedAvatarValue = '🌐';
+        let selectedBannerValue = 'linear-gradient(135deg, #0284c7, #7c3aed)';
+        let selectedTheme = 'theme-blue';
+        let selectedHex = '#0284c7';
+
+        function loadUserProfileUI() {
+            const savedUser = JSON.parse(localStorage.getItem('soiwork_user_profile'));
+            const avatarEl = document.getElementById('headerAvatar');
+            const nameEl = document.getElementById('headerUsername');
+            const statusEl = document.getElementById('headerStatus');
+
+            if (savedUser && !savedUser.isGuest) {
+                if (savedUser.avatar && (savedUser.avatar.startsWith('data:image') || savedUser.avatar.startsWith('http'))) {
+                    avatarEl.innerHTML = `<img src="${savedUser.avatar}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+                } else {
+                    avatarEl.innerHTML = savedUser.avatar || '🌐';
+                }
+                avatarEl.style.background = savedUser.hex || '#0284c7';
+                nameEl.innerText = savedUser.username;
+                statusEl.innerText = 'Perfil Pro Activo ✨';
+            } else {
+                avatarEl.innerHTML = '👤';
+                avatarEl.style.background = 'linear-gradient(180deg, #94a3b8 0%, #64748b 100%)';
+                nameEl.innerText = 'Invitado';
+                statusEl.innerText = 'Modo local sin cuenta';
+            }
+        }
+
+        function openProfileModal() {
+            // Mostrar primero la vista pública al hacer clic en el botón de perfil
+            switchToViewMode();
+            document.getElementById('profileModal').style.display = 'flex';
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').style.display = 'none';
+        }
+
+        function switchToViewMode() {
+            const savedUser = JSON.parse(localStorage.getItem('soiwork_user_profile'));
+            const publicBanner = document.getElementById('publicBanner');
+            const publicAvatar = document.getElementById('publicAvatar');
+            const publicUsername = document.getElementById('publicUsername');
+            const publicRoleText = document.getElementById('publicRoleText');
+
+            if (savedUser && !savedUser.isGuest) {
+                publicUsername.innerText = savedUser.username;
+                publicRoleText.innerText = 'Miembro Pro de SoiWork';
+                selectedAvatarValue = savedUser.avatar || '🌐';
+                selectedBannerValue = savedUser.banner || 'linear-gradient(135deg, #0284c7, #7c3aed)';
+            } else {
+                publicUsername.innerText = 'Invitado';
+                publicRoleText.innerText = 'Navegando sin cuenta local';
+                selectedAvatarValue = '👤';
+                selectedBannerValue = 'linear-gradient(135deg, #64748b, #475569)';
+            }
+
+            // Renderizar avatar público
+            if (selectedAvatarValue.startsWith('data:image') || selectedAvatarValue.startsWith('http')) {
+                publicAvatar.innerHTML = `<img src="${selectedAvatarValue}" alt="Avatar">`;
+            } else {
+                publicAvatar.innerHTML = selectedAvatarValue;
+            }
+
+            // Renderizar banner público
+            if (selectedBannerValue.startsWith('data:image')) {
+                publicBanner.style.background = `url('${selectedBannerValue}') center / cover no-repeat`;
+            } else if (selectedBannerValue.startsWith('url(')) {
+                publicBanner.style.background = selectedBannerValue + ' center / cover no-repeat';
+            } else {
+                publicBanner.style.background = selectedBannerValue;
+            }
+
+            document.getElementById('profileViewMode').style.display = 'block';
+            document.getElementById('profileEditMode').style.display = 'none';
+        }
+
+        function switchToEditMode() {
+            const savedUser = JSON.parse(localStorage.getItem('soiwork_user_profile'));
+            const bannerPreviewEl = document.getElementById('modalBannerPreview');
+
+            if (savedUser && !savedUser.isGuest) {
+                document.getElementById('inputProfileName').value = savedUser.username;
+                selectedAvatarValue = savedUser.avatar || '🌐';
+                selectedBannerValue = savedUser.banner || selectedBannerValue;
+            } else {
+                document.getElementById('inputProfileName').value = '';
+                selectedAvatarValue = '🌐';
+                selectedBannerValue = 'linear-gradient(135deg, #0284c7, #7c3aed)';
+            }
+
+            const previewEl = document.getElementById('modalAvatarPreview');
+            if (selectedAvatarValue.startsWith('data:image') || selectedAvatarValue.startsWith('http')) {
+                previewEl.innerHTML = `<img src="${selectedAvatarValue}" alt="Avatar">`;
+            } else {
+                previewEl.innerHTML = selectedAvatarValue;
+            }
+
+            if (selectedBannerValue.startsWith('data:image')) {
+                bannerPreviewEl.style.background = `url('${selectedBannerValue}') center / cover no-repeat`;
+            } else if (selectedBannerValue.startsWith('url(')) {
+                bannerPreviewEl.style.background = selectedBannerValue + ' center / cover no-repeat';
+            } else {
+                bannerPreviewEl.style.background = selectedBannerValue;
+            }
+
+            document.getElementById('profileViewMode').style.display = 'none';
+            document.getElementById('profileEditMode').style.display = 'block';
+        }
+
+        function loadLocalImage(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64String = e.target.result;
+                if (type === 'avatar') {
+                    selectedAvatarValue = base64String;
+                    document.getElementById('modalAvatarPreview').innerHTML = `<img src="${base64String}" alt="Avatar">`;
+                } else if (type === 'banner') {
+                    selectedBannerValue = `url('${base64String}')`;
+                    document.getElementById('modalBannerPreview').style.background = `url('${base64String}') center/cover no-repeat`;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function selectBanner(el, bannerStyle) {
+            document.querySelectorAll('.banner-opt').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedBannerValue = bannerStyle;
+            document.getElementById('modalBannerPreview').style.background = bannerStyle;
+        }
+
+        function saveUserProfile() {
+            const username = document.getElementById('inputProfileName').value.trim();
+            if (!username) {
+                alert('Por favor escribe un nombre de usuario o elige "Modo Invitado".');
+                return;
+            }
+            const profile = {
+                isGuest: false,
+                username: username,
+                avatar: selectedAvatarValue,
+                banner: selectedBannerValue,
+                theme: selectedTheme,
+                hex: selectedHex
+            };
+            localStorage.setItem('soiwork_user_profile', JSON.stringify(profile));
+            loadUserProfileUI();
+            switchToViewMode(); // Volver a la vista previa al guardar
+        }
+
+        function switchToGuest() {
+            localStorage.setItem('soiwork_user_profile', JSON.stringify({ isGuest: true, username: 'Invitado' }));
+            loadUserProfileUI();
+            closeProfileModal();
+        }
+
+        window.addEventListener('DOMContentLoaded', loadUserProfileUI);
+    </script>
+</html>

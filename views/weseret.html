@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoiWork - Wereset</title>
+    <link rel="stylesheet" href="../css/wereset.css">
+</head>
+<body id="weresetBody">
+
+    <div class="editor-wrapper">
+        <div class="top-bar">
+            <button class="btn-back" onclick="confirmExit()">← Menú SoiWork</button>
+            <h2 style="margin:0; text-shadow: 0 2px 4px rgba(0,0,0,0.6); color: #ffffff;">Wereset - Presentaciones Interactivas</h2>
+        </div>
+
+        <div class="ribbon-tabs">
+            <button class="tab-btn active" onclick="switchTab('inicio', event)">Edición Pro</button>
+            <button class="tab-btn" onclick="switchTab('plantillas', event)">Formatos y Temas</button>
+            <button class="tab-btn" onclick="switchTab('personalizarWereset', event)">Personalizar Wereset</button>
+            <button class="tab-btn" onclick="switchTab('kahoot', event)" style="background: rgba(34, 197, 94, 0.4); border-color: #86efac;">Preguntas en Vivo</button>
+        </div>
+
+        <div id="tab-inicio" class="toolbar tab-content active">
+            <div class="tool-group">
+                <button class="tool-btn" onclick="addNewSlide()">+ Nueva</button>
+                <button class="tool-btn" onclick="duplicateSlide()" style="background:#bae6fd; color:#0369a1;">Duplicar</button>
+                <button class="tool-btn" onclick="removeSlide()">- Quitar</button>
+            </div>
+            <div class="tool-group">
+                <button class="tool-btn" onclick="document.execCommand('bold', false, null)"><b>N</b></button>
+                <button class="tool-btn" onclick="document.execCommand('italic', false, null)"><i>K</i></button>
+                <button class="tool-btn" onclick="document.execCommand('underline', false, null)"><u>S</u></button>
+                <div class="color-picker-wrapper">
+                    <span>Color:</span>
+                    <input type="color" value="#0f172a" onchange="changeTextColor(this.value)">
+                </div>
+            </div>
+            <div class="tool-group">
+                <button class="tool-btn" onclick="document.getElementById('imageInput').click()">Imagen</button>
+                <input type="file" id="imageInput" accept="image/*" onchange="insertOfficeImage(event)" style="display:none;">
+                <button class="tool-btn" onclick="insertGeometricShape()">+ Caja</button>
+            </div>
+            <div class="tool-group">
+                <button class="tool-btn" style="background:#0284c7; color:#fff;" onclick="saveProject()">Guardar</button>
+                <button class="tool-btn" onclick="document.getElementById('projectInput').click()">Abrir</button>
+                <input type="file" id="projectInput" accept=".json" onchange="loadProject(event)" style="display:none;">
+            </div>
+            <div class="tool-group" style="border:none;">
+                <button class="tool-btn" style="background:#22c55e; color:#fff;" onclick="togglePresentationMode()">▶ Presentar</button>
+            </div>
+        </div>
+
+        <div id="tab-plantillas" class="toolbar tab-content">
+            <div class="tool-group" style="border:none;">
+                <button class="tool-btn" style="background:#ffffff; color:#064e3b; padding:8px 18px;" onclick="openGalleryModal()">Abrir Catálogo de 10 Plantillas Pro</button>
+            </div>
+        </div>
+
+        <div id="tab-personalizarWereset" class="toolbar tab-content">
+            <div class="tool-group">
+                <span style="font-weight:600; color:#064e3b; padding-right:8px; align-self:center;">Tema Exclusivo Wereset:</span>
+                <button class="tool-btn" onclick="setWeresetTheme('nature')" style="background:#15803d; color:#fff;">Verde Esmeralda</button>
+                <button class="tool-btn" onclick="setWeresetTheme('ocean')" style="background:#0f766e; color:#fff;">Océano Profundo</button>
+                <button class="tool-btn" onclick="setWeresetTheme('sunset')" style="background:#c2410c; color:#fff;">Atardecer Cálido</button>
+                <button class="tool-btn" onclick="setWeresetTheme('slate')" style="background:#334155; color:#fff;">Grafito Ejecutivo</button>
+            </div>
+            <div class="tool-group" style="border:none; margin-left:auto;">
+                <button class="tool-btn" onclick="toggleAppDarkMode()" style="background:#0f172a; color:#fff;">Modo Oscuro Interfaz</button>
+            </div>
+        </div>
+
+        <div id="tab-kahoot" class="toolbar tab-content">
+            <div class="tool-group">
+                <button class="tool-btn" style="background:#ffffff; color:#064e3b;" onclick="insertQuizSlide('choice4')">+ Pregunta de 4 Opciones</button>
+                <button class="tool-btn" style="background:#ffffff; color:#064e3b;" onclick="insertQuizSlide('truefalse')">+ Verdadero / Falso</button>
+            </div>
+            <div class="tool-group" id="correctAnswerGroup" style="border:none; display:none;">
+                <span style="font-weight:600; color:#064e3b; padding-right:5px; align-self:center;">Respuesta Correcta:</span>
+                <select id="correctAnswerSelect" class="tool-btn" style="background:#ffffff; color:#064e3b;" onchange="updateCorrectOption(this.value)"></select>
+            </div>
+        </div>
+
+        <div class="wereset-workspace">
+            <div id="thumbnailsContainer" class="slides-sidebar"></div>
+
+            <div style="display: flex; flex-direction: column; align-items: center;">
+                <div id="activeSlide" class="slide-canvas template-business-admin" contenteditable="true" spellcheck="true" oninput="saveCurrentSlideContent()">
+                    <div class="left-content">
+                        <span class="subtitle-tag">BUSINESS CENTER</span>
+                        <h1>Business Administration</h1>
+                        <p>Haz clic aquí para escribir el contenido de la presentación...</p>
+                    </div>
+                    <div class="right-visual">
+                        <div class="circle-badge">PRO<br>DESIGNS</div>
+                    </div>
+                </div>
+
+                <div class="speaker-notes-section">
+                    <label>Notas del Orador (Privadas para ti al presentar):</label>
+                    <textarea id="speakerNotes" placeholder="Escribe aquí tus apuntes o recordatorios para esta diapositiva..." oninput="saveSpeakerNotes(this.value)"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE GALERÍA DE PLANTILLAS -->
+    <div id="galleryModal" class="modal-overlay">
+        <div class="modal-gallery">
+            <div class="modal-header">
+                <h3>Catálogo de 10 Plantillas Profesionales Estilo Slidesgo / Canva</h3>
+                <button class="tool-btn" onclick="closeGalleryModal()">Cerrar ✕</button>
+            </div>
+            <div class="themes-grid">
+                <div class="theme-card" onclick="applyTemplate('business-admin')">
+                    <div class="theme-preview template-business-admin"><div class="left-content" style="padding:15px;"><span class="subtitle-tag" style="font-size:0.5rem;">ADMIN</span><h1>Business</h1></div><div class="right-visual"><div class="circle-badge" style="width:50px; height:50px; font-size:0.5rem;">PRO</div></div></div>
+                    <div class="theme-title">1. Business Administration</div>
+                </div>
+                <div class="theme-card" onclick="applyTemplate('annual-report')">
+                    <div class="theme-preview template-annual-report" style="padding:15px;"><div class="header-line" style="font-size:0.6rem;"><span>REPORT</span><span>2026</span></div><h1>Annual Report</h1></div>
+                    <div class="theme-title">2. Business Annual Report</div>
+                </div>
+                <div class="theme-card" onclick="applyTemplate('formal-meeting')">
+                    <div class="theme-preview template-formal-meeting" style="padding:15px;"><h1>FORMAL MEETING</h1><div class="divider"></div></div>
+                    <div class="theme-title">3. Formal Meeting Executive</div>
+                </div>
+                <div class="theme-card" onclick="applyTemplate('process-flow')">
+                    <div class="theme-preview template-process-flow" style="padding:15px;"><h1>PROCESO 3 PASOS</h1><div class="steps-container" style="gap:5px; margin-top:10px;"><div class="step-card" style="padding:5px;"><div class="step-number" style="width:18px; height:18px; font-size:0.5rem;">1</div></div><div class="step-card" style="padding:5px;"><div class="step-number" style="width:18px; height:18px; font-size:0.5rem;">2</div></div><div class="step-card" style="padding:5px;"><div class="step-number" style="width:18px; height:18px; font-size:0.5rem;">3</div></div></div></div>
+                    <div class="theme-title">4. Tesis & Diagrama Pasos</div>
+                </div>
+                <div class="theme-card" onclick="applyTemplate('industrial-proj')">
+                    <div class="theme-preview template-industrial-proj" style="padding:15px;"><h1>INDUSTRIAL PROJECT</h1></div>
+                    <div class="theme-title">5. Industrial Preliminary</div>
+                </div>
+                <div class="theme-card" onclick="applyTemplate('aero-cyber')">
+                    <div class="theme-preview template-aero-cyber" style="padding:15px;"><h1>AERO CYBER</h1></div>
+                    <div class="theme-title">6. Aero Cyber Sphere</div>
+                </div>
+                <div class="theme-card" onclick="applyTemplate('corpo-clean')">
+                    <div class="theme-preview template-corpo-clean" style="padding:15px;"><div class="top-bar-stripe"></div><h1>CORPO CLEAN</h1></div>
+                    <div class="theme-title">7. Corporate Clean</div>
+                </div>
+                <div class="theme-card" onclick="applyTemplate('infographic-time')">
+                    <div class="theme-preview template-infographic-time" style="padding:15px;"><h1>LÍNEA DE TIEMPO</h1><div class="timeline-row" style="margin-top:10px;"><div class="timeline-item" style="font-size:0.5rem;">2024</div><div class="timeline-item" style="font-size:0.5rem;">2025</div><div class="timeline-item" style="font-size:0.5rem;">2026</div></div></div>
+                    <div class="theme-title">8. Infographic Timeline</div>
+                </div>
+                <div class="theme-card" onclick="applyTemplate('dark-neon')">
+                    <div class="theme-preview template-dark-neon" style="padding:15px;"><h1>DARK NEON</h1></div>
+                    <div class="theme-title">9. Dark Neon Pro</div>
+                </div>
+                <div class="theme-card" onclick="applyTemplate('geometric-pro')">
+                    <div class="theme-preview template-geometric-pro" style="padding:15px;"><h1>GEOMETRIC PRO</h1></div>
+                    <div class="theme-title">10. Geometric Professional</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE ALERTA DE CIERRE ESTILO OFFICE -->
+    <div id="exitModal" class="modal-overlay">
+        <div class="confirm-dialog">
+            <h3 style="margin-top:0; color:#064e3b;">¿Cerrar proyecto?</h3>
+            <p style="font-size:0.95rem; color:#475569;">Los cambios no guardados se perderán si sales sin guardar tu archivo.</p>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                <button class="tool-btn" style="background:#e11d48; color:#fff;" onclick="window.location.href='../index.html'">Salir sin guardar</button>
+                <button class="tool-btn" style="background:#e2e8f0; color:#0f172a;" onclick="closeExitModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let slidesData = [
+            { 
+                html: `<div class="left-content"><span class="subtitle-tag">BUSINESS CENTER</span><h1>Business Administration</h1><p>Haz clic aquí para escribir el contenido...</p></div><div class="right-visual"><div class="circle-badge">PRO<br>DESIGNS</div></div>`, 
+                template: "template-business-admin",
+                notes: "Notas iniciales para esta diapositiva..."
+            }
+        ];
+        let currentSlideIndex = 0;
+
+        // Cargar tema y modo oscuro de interfaz guardados al iniciar
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedWeresetTheme = localStorage.getItem('weresetTheme');
+            if (savedWeresetTheme) {
+                setWeresetTheme(savedWeresetTheme, false);
+            }
+
+            const savedAppDarkMode = localStorage.getItem('weresetAppDarkMode');
+            if (savedAppDarkMode === 'true') {
+                toggleAppDarkMode(false);
+            }
+        });
+
+        function switchTab(tabName, event) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(c => c.classList.remove('active'));
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function openGalleryModal() { document.getElementById('galleryModal').style.display = 'flex'; }
+        function closeGalleryModal() { document.getElementById('galleryModal').style.display = 'none'; }
+
+        function confirmExit() { document.getElementById('exitModal').style.display = 'flex'; }
+        function closeExitModal() { document.getElementById('exitModal').style.display = 'none'; }
+
+        function setWeresetTheme(theme, save = true) {
+            const toolbar = document.querySelectorAll('.toolbar');
+            const tabs = document.querySelectorAll('.tab-btn');
+
+            let bgCol = "rgba(34, 197, 94, 0.3)";
+            if (theme === 'nature') bgCol = "rgba(21, 128, 61, 0.35)";
+            if (theme === 'ocean') bgCol = "rgba(15, 118, 110, 0.35)";
+            if (theme === 'sunset') bgCol = "rgba(194, 65, 12, 0.35)";
+            if (theme === 'slate') bgCol = "rgba(51, 65, 85, 0.4)";
+
+            toolbar.forEach(t => t.style.background = bgCol);
+            tabs.forEach(b => b.style.background = bgCol);
+
+            if (save) {
+                localStorage.setItem('weresetTheme', theme);
+            }
+        }
+
+        // Modo oscuro exclusivo de la interfaz guardado con localStorage
+        function toggleAppDarkMode(save = true) {
+            const body = document.getElementById('weresetBody');
+            body.classList.toggle('dark-app-mode');
+            const isDark = body.classList.contains('dark-app-mode');
+
+            if (save) {
+                localStorage.setItem('weresetAppDarkMode', isDark);
+            }
+        }
+
+        function renderSlides() {
+            const container = document.getElementById('thumbnailsContainer');
+            container.innerHTML = '';
+            slidesData.forEach((slide, index) => {
+                const thumb = document.createElement('div');
+                thumb.className = 'thumbnail' + (index === currentSlideIndex ? ' active' : '');
+                thumb.innerHTML = `<strong>Diap. ${index + 1}</strong><div style="font-size:0.65rem; margin-top:4px; opacity:0.8; overflow:hidden; max-height:55px;">${slide.html}</div>`;
+                thumb.onclick = () => switchSlide(index);
+                container.appendChild(thumb);
+            });
+        }
+
+        function switchSlide(index) {
+            saveCurrentSlideContent();
+            currentSlideIndex = index;
+            const activeSlide = document.getElementById('activeSlide');
+            
+            const isPres = document.body.classList.contains('presentation-mode');
+            activeSlide.setAttribute('contenteditable', isPres ? 'false' : 'true');
+            
+            activeSlide.className = "slide-canvas " + slidesData[currentSlideIndex].template;
+            activeSlide.innerHTML = slidesData[currentSlideIndex].html;
+
+            document.getElementById('speakerNotes').value = slidesData[currentSlideIndex].notes || '';
+
+            updateRibbonQuizControls();
+            makeAllInteractiveElements();
+            renderSlides();
+        }
+
+        function saveCurrentSlideContent() {
+            const activeSlide = document.getElementById('activeSlide');
+            slidesData[currentSlideIndex].html = activeSlide.innerHTML;
+        }
+
+        function saveSpeakerNotes(notesText) {
+            slidesData[currentSlideIndex].notes = notesText;
+        }
+
+        function addNewSlide() {
+            saveCurrentSlideContent();
+            slidesData.push({ 
+                html: `<div class="left-content"><span class="subtitle-tag">NUEVA DIAPOSITIVA</span><h1>Título de la Diapositiva</h1><p>Añade texto aquí...</p></div>`, 
+                template: "template-business-admin",
+                notes: ""
+            });
+            switchSlide(slidesData.length - 1);
+        }
+
+        function duplicateSlide() {
+            saveCurrentSlideContent();
+            const clonedSlide = {
+                html: slidesData[currentSlideIndex].html,
+                template: slidesData[currentSlideIndex].template,
+                notes: slidesData[currentSlideIndex].notes,
+                quizType: slidesData[currentSlideIndex].quizType,
+                correctAnswer: slidesData[currentSlideIndex].correctAnswer
+            };
+            slidesData.splice(currentSlideIndex + 1, 0, clonedSlide);
+            switchSlide(currentSlideIndex + 1);
+        }
+
+        function removeSlide() {
+            if (slidesData.length > 1) {
+                slidesData.splice(currentSlideIndex, 1);
+                currentSlideIndex = Math.max(0, currentSlideIndex - 1);
+                switchSlide(currentSlideIndex);
+            }
+        }
+
+        function insertQuizSlide(type) {
+            saveCurrentSlideContent();
+            let htmlContent = "";
+            if(type === 'choice4') {
+                htmlContent = `<div class="quiz-slide">
+                    <div class="quiz-question" contenteditable="true">¿Escribe tu pregunta aquí?</div>
+                    <div class="quiz-grid">
+                        <div class="quiz-option opt-1" contenteditable="true" onclick="handleQuizClick(event, 1)">Opción A</div>
+                        <div class="quiz-option opt-2" contenteditable="true" onclick="handleQuizClick(event, 2)">Opción B</div>
+                        <div class="quiz-option opt-3" contenteditable="true" onclick="handleQuizClick(event, 3)">Opción C</div>
+                        <div class="quiz-option opt-4" contenteditable="true" onclick="handleQuizClick(event, 4)">Opción D</div>
+                    </div>
+                    <div class="feedback-banner" id="feedbackBanner"></div>
+                </div>`;
+            } else {
+                htmlContent = `<div class="quiz-slide">
+                    <div class="quiz-question" contenteditable="true">¿Afirmación Verdadero o Falso?</div>
+                    <div class="quiz-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="quiz-option opt-1" contenteditable="true" onclick="handleQuizClick(event, 'verdadero')" style="font-size:1.3rem;">VERDADERO</div>
+                        <div class="quiz-option opt-4" contenteditable="true" onclick="handleQuizClick(event, 'falso')" style="font-size:1.3rem;">FALSO</div>
+                    </div>
+                    <div class="feedback-banner" id="feedbackBanner"></div>
+                </div>`;
+            }
+
+            slidesData.push({
+                html: htmlContent,
+                template: "quiz-canvas-wrapper",
+                notes: "Pregunta interactiva en vivo.",
+                quizType: type,
+                correctAnswer: type === 'choice4' ? '2' : 'verdadero'
+            });
+            switchSlide(slidesData.length - 1);
+        }
+
+        function updateRibbonQuizControls() {
+            const current = slidesData[currentSlideIndex];
+            const group = document.getElementById('correctAnswerGroup');
+            const select = document.getElementById('correctAnswerSelect');
+
+            if (current && current.quizType) {
+                group.style.display = 'flex';
+                select.innerHTML = '';
+                if (current.quizType === 'choice4') {
+                    select.innerHTML = `
+                        <option value="1">Opción A</option>
+                        <option value="2">Opción B</option>
+                        <option value="3">Opción C</option>
+                        <option value="4">Opción D</option>
+                    `;
+                } else {
+                    select.innerHTML = `
+                        <option value="verdadero">Verdadero</option>
+                        <option value="falso">Falso</option>
+                    `;
+                }
+                select.value = current.correctAnswer || (current.quizType === 'choice4' ? '2' : 'verdadero');
+            } else {
+                group.style.display = 'none';
+            }
+        }
+
+        function updateCorrectOption(val) {
+            slidesData[currentSlideIndex].correctAnswer = val;
+        }
+
+        function handleQuizClick(event, optionId) {
+            const isPres = document.body.classList.contains('presentation-mode');
+            
+            if (isPres) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                const correctVal = slidesData[currentSlideIndex].correctAnswer;
+                const banner = document.querySelector('#activeSlide #feedbackBanner');
+                if (!banner) return;
+
+                if (String(optionId) === String(correctVal)) {
+                    banner.className = 'feedback-banner show feedback-success';
+                    banner.innerText = 'LOGRADO! RESPUESTA CORRECTA';
+                } else {
+                    banner.className = 'feedback-banner show feedback-error';
+                    banner.innerText = 'INCORRECTO. INTÉNTALO DE NUEVO';
+                }
+
+                setTimeout(() => {
+                    banner.classList.remove('show');
+                }, 2500);
+            }
+        }
+
+        function applyTemplate(templateName) {
+            const activeSlide = document.getElementById('activeSlide');
+            activeSlide.className = "slide-canvas template-" + templateName;
+            slidesData[currentSlideIndex].template = "template-" + templateName;
+            slidesData[currentSlideIndex].quizType = null;
+
+            if(templateName === 'business-admin') {
+                activeSlide.innerHTML = `<div class="left-content"><span class="subtitle-tag">BUSINESS CENTER</span><h1>Business Administration</h1><p>Escribe tu contenido aquí...</p></div><div class="right-visual"><div class="circle-badge">PRO<br>DESIGNS</div></div>`;
+            } else if(templateName === 'annual-report') {
+                activeSlide.innerHTML = `<div class="header-line"><span>ANNUAL REPORT</span><span>2026</span></div><h1>Business Report</h1><div class="blue-pill-box">Resumen de metas y logros estratégicos...</div>`;
+            } else if(templateName === 'formal-meeting') {
+                activeSlide.innerHTML = `<h1>FORMAL MEETING</h1><div class="divider"></div><p>Agenda ejecutiva del proyecto</p>`;
+            } else if(templateName === 'process-flow') {
+                activeSlide.innerHTML = `<h1>PROCESO DE 3 PASOS</h1><div class="steps-container"><div class="step-card"><div class="step-number">1</div><h3>Fase 1</h3></div><div class="step-card"><div class="step-number">2</div><h3>Fase 2</h3></div><div class="step-card"><div class="step-number">3</div><h3>Fase 3</h3></div></div>`;
+            } else if(templateName === 'industrial-proj') {
+                activeSlide.innerHTML = `<h1>INDUSTRIAL PROJECT</h1><p>Detalles preliminares del diseño industrial...</p>`;
+            } else if(templateName === 'infographic-time') {
+                activeSlide.innerHTML = `<h1>LÍNEA DE TIEMPO</h1><div class="timeline-row"><div class="timeline-item"><b>2024</b><br>Inicio</div><div class="timeline-item"><b>2025</b><br>Avance</div><div class="timeline-item"><b>2026</b><br>Lanzamiento</div></div>`;
+            } else {
+                activeSlide.innerHTML = `<h1>Título Profesional</h1><p>Contenido estructurado en Wereset...</p>`;
+            }
+
+            slidesData[currentSlideIndex].html = activeSlide.innerHTML;
+            updateRibbonQuizControls();
+            renderSlides();
+            closeGalleryModal();
+        }
+
+        function changeTextColor(color) {
+            document.execCommand('foreColor', false, color);
+            saveCurrentSlideContent();
+        }
+
+        function insertGeometricShape() {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'resizable-shape-wrapper selected';
+            wrapper.contentEditable = 'false';
+
+            const content = document.createElement('div');
+            content.className = 'shape-content';
+            content.innerText = 'Caja Pro';
+            wrapper.appendChild(content);
+
+            const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+            handles.forEach(dir => {
+                const h = document.createElement('div');
+                h.className = `handle ${dir}`;
+                h.dataset.dir = dir;
+                wrapper.appendChild(h);
+            });
+
+            document.getElementById('activeSlide').appendChild(wrapper);
+            makeWrapperOfficeInteractive(wrapper);
+            saveCurrentSlideContent();
+            renderSlides();
+        }
+
+        function insertOfficeImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'resizable-image-wrapper selected';
+                wrapper.contentEditable = 'false';
+
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                wrapper.appendChild(img);
+
+                const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+                handles.forEach(dir => {
+                    const h = document.createElement('div');
+                    h.className = `handle ${dir}`;
+                    h.dataset.dir = dir;
+                    wrapper.appendChild(h);
+                });
+
+                document.getElementById('activeSlide').appendChild(wrapper);
+                makeWrapperOfficeInteractive(wrapper);
+                saveCurrentSlideContent();
+                renderSlides();
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function makeWrapperOfficeInteractive(wrapper) {
+            let isDragging = false;
+            let currentHandle = null;
+            let startX, startY, startW, startH, startLeft, startTop;
+
+            wrapper.onmousedown = function(e) {
+                document.querySelectorAll('.resizable-image-wrapper, .resizable-shape-wrapper').forEach(w => w.classList.remove('selected'));
+                wrapper.classList.add('selected');
+
+                if (e.target.classList.contains('handle')) {
+                    currentHandle = e.target.dataset.dir;
+                } else {
+                    isDragging = true;
+                }
+
+                startX = e.clientX;
+                startY = e.clientY;
+                startW = wrapper.offsetWidth;
+                startH = wrapper.offsetHeight;
+                startLeft = wrapper.offsetLeft;
+                startTop = wrapper.offsetTop;
+
+                e.stopPropagation();
+            };
+
+            window.onmousemove = function(e) {
+                if (!wrapper.classList.contains('selected')) return;
+
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+
+                if (isDragging) {
+                    wrapper.style.left = (startLeft + dx) + 'px';
+                    wrapper.style.top = (startTop + dy) + 'px';
+                    saveCurrentSlideContent();
+                } else if (currentHandle) {
+                    let newW = startW;
+                    let newH = startH;
+                    let newLeft = startLeft;
+                    let newTop = startTop;
+
+                    if (currentHandle.includes('e')) newW = startW + dx;
+                    if (currentHandle.includes('s')) newH = startH + dy;
+                    if (currentHandle.includes('w')) {
+                        newW = startW - dx;
+                        newLeft = startLeft + dx;
+                    }
+                    if (currentHandle.includes('n')) {
+                        newH = startH - dy;
+                        newTop = startTop + dy;
+                    }
+
+                    if (newW > 30) {
+                        wrapper.style.width = newW + 'px';
+                        wrapper.style.left = newLeft + 'px';
+                    }
+                    if (newH > 30) {
+                        wrapper.style.height = newH + 'px';
+                        wrapper.style.top = newTop + 'px';
+                    }
+                    saveCurrentSlideContent();
+                }
+            };
+
+            window.onmouseup = function() {
+                isDragging = false;
+                currentHandle = null;
+            };
+        }
+
+        function makeAllInteractiveElements() {
+            document.querySelectorAll('.resizable-image-wrapper, .resizable-shape-wrapper').forEach(w => makeWrapperOfficeInteractive(w));
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.resizable-image-wrapper') && !e.target.closest('.resizable-shape-wrapper')) {
+                document.querySelectorAll('.resizable-image-wrapper, .resizable-shape-wrapper').forEach(w => w.classList.remove('selected'));
+            }
+        });
+
+        function saveProject() {
+            saveCurrentSlideContent();
+            const projectData = JSON.stringify(slidesData, null, 2);
+            const blob = new Blob([projectData], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'Presentacion_Wereset.json';
+            a.click();
+            URL.revokeObjectURL(a.exitModal);
+        }
+
+        function loadProject(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    slidesData = JSON.parse(e.target.result);
+                    currentSlideIndex = 0;
+                    switchSlide(0);
+                } catch(err) {
+                    alert('Error al abrir el proyecto guardado.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function togglePresentationMode() {
+            const body = document.getElementById('weresetBody');
+            body.classList.toggle('presentation-mode');
+            const isPres = body.classList.contains('presentation-mode');
+            document.getElementById('activeSlide').setAttribute('contenteditable', isPres ? 'false' : 'true');
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.getElementById('weresetBody').classList.remove('presentation-mode');
+                document.getElementById('activeSlide').setAttribute('contenteditable', 'true');
+            } else if (document.body.classList.contains('presentation-mode')) {
+                if (e.key === 'ArrowRight' || e.key === ' ') {
+                    if (currentSlideIndex < slidesData.length - 1) {
+                        switchSlide(currentSlideIndex + 1);
+                    }
+                } else if (e.key === 'ArrowLeft') {
+                    if (currentSlideIndex > 0) {
+                        switchSlide(currentSlideIndex - 1);
+                    }
+                }
+            }
+        });
+
+        renderSlides();
+    </script>
+
+</body>
+</html>

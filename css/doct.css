@@ -1,0 +1,490 @@
+/* ==========================================================================
+   SOIWORK - DOCT RETRO AERO GLOSS ENGINE (WORD 2007 / VISTA ERA)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Tahoma:wght@400;700&display=swap');
+
+:root {
+    --aero-orange-main: linear-gradient(180deg, rgba(255, 140, 0, 0.85) 0%, rgba(220, 80, 0, 0.65) 50%, rgba(160, 40, 0, 0.85) 100%);
+    --aero-glass-shine: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.35) 45%, rgba(255, 255, 255, 0.05) 46%, rgba(255, 255, 255, 0.45) 100%);
+    --aero-border: 1.5px solid rgba(255, 255, 255, 0.95);
+    --aero-box-shadow: 0 15px 35px rgba(0, 15, 45, 0.55), inset 0 2px 4px rgba(255, 255, 255, 1), inset 0 -2px 6px rgba(0, 40, 90, 0.4);
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: 'Tahoma', 'Segoe UI', Geneva, sans-serif;
+    background-image: url('../assets/doct-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding-bottom: 60px;
+    user-select: none;
+}
+
+/* Efecto lumínico de aura retro en el fondo */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.25) 0%, rgba(0, 70, 150, 0.25) 40%, rgba(0, 15, 40, 0.7) 90%);
+    z-index: -1;
+    transition: background 0.3s ease;
+    pointer-events: none;
+}
+
+body.dark-app-mode::before {
+    background: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.1) 0%, rgba(5, 10, 20, 0.8) 40%, rgba(0, 0, 5, 0.95) 90%);
+}
+
+.editor-wrapper {
+    width: 100%;
+    max-width: 1150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Top bar estilo ventana XP / Vista */
+.top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.btn-back {
+    background: var(--aero-orange-main);
+    border: var(--aero-border);
+    box-shadow: var(--aero-box-shadow);
+    color: #ffffff;
+    padding: 8px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-weight: bold;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.25);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-back::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    background: var(--aero-glass-shine);
+    pointer-events: none;
+}
+
+.btn-back:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 18px 40px rgba(255, 100, 0, 0.6), inset 0 2px 6px rgba(255, 255, 255, 1);
+    border-color: #ffffff;
+}
+
+/* Pestañas tipo cinta Ribbon de Office 2007 */
+.ribbon-tabs {
+    width: 100%;
+    display: flex;
+    gap: 6px;
+    margin-bottom: -1px;
+    box-sizing: border-box;
+    z-index: 2;
+}
+
+.tab-btn {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(200, 220, 245, 0.2) 50%, rgba(100, 140, 180, 0.3) 100%);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-bottom: none;
+    padding: 8px 24px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    color: #ffffff;
+    font-family: 'Tahoma', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+}
+
+.tab-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 45%;
+    background: var(--aero-glass-shine);
+    pointer-events: none;
+}
+
+.tab-btn:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(220, 235, 255, 0.35) 100%);
+}
+
+.tab-btn.active {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(235, 245, 255, 0.55) 100%);
+    border-color: rgba(255, 255, 255, 0.95);
+    color: #042f2e;
+    text-shadow: none;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.25);
+}
+
+/* Toolbar principal estilo barra de cristal 3D */
+.toolbar {
+    width: 100%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(200, 225, 250, 0.3) 50%, rgba(130, 175, 220, 0.35) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: var(--aero-border);
+    border-radius: 14px;
+    border-top-left-radius: 0;
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    box-shadow: var(--aero-shadow);
+    margin-bottom: 25px;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.tab-content {
+    display: none;
+    width: 100%;
+}
+
+.tab-content.active {
+    display: flex;
+}
+
+.tool-group {
+    display: flex;
+    gap: 6px;
+    border-right: 1px dashed rgba(255, 255, 255, 0.6);
+    padding-right: 12px;
+    margin-right: 4px;
+}
+
+/* Botones de acción dentro de la barra de herramientas */
+.tool-btn {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(230, 235, 245, 0.6) 50%, rgba(190, 205, 225, 0.75) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-family: 'Tahoma', sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+    color: #0f172a;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.25);
+    font-size: 0.9rem;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15), inset 0 1px 2px rgba(255,255,255,1);
+}
+
+.tool-btn:hover {
+    background: #ffffff;
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25), inset 0 1px 3px rgba(255,255,255,1);
+}
+
+.tool-btn-save {
+    background: linear-gradient(180deg, rgba(34, 197, 94, 0.9) 0%, rgba(22, 163, 74, 0.7) 50%, rgba(15, 115, 50, 0.9) 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    margin-left: auto;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    letter-spacing: 0.5px;
+}
+
+.tool-btn-save:hover {
+    background: linear-gradient(180deg, rgba(74, 222, 128, 1) 0%, rgba(34, 197, 94, 0.85) 50%, rgba(20, 140, 60, 1) 100%);
+    box-shadow: 0 4px 15px rgba(34, 197, 94, 0.6);
+}
+
+.tool-select {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(230, 235, 245, 0.7) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-family: 'Tahoma', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    color: #0f172a;
+    outline: none;
+    transition: all 0.2s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}
+
+.tool-select:hover {
+    background: #ffffff;
+}
+
+.color-picker {
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 6px;
+    padding: 2px 4px;
+    height: 33px;
+    width: 38px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.7);
+    box-sizing: border-box;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}
+
+.color-picker:hover {
+    background: #ffffff;
+}
+
+.workspace-container {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    width: 100%;
+    position: relative;
+}
+
+.pages-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 35px;
+    width: 100%;
+    max-width: 794px;
+    transform-origin: top center;
+    transition: transform 0.2s ease;
+}
+
+/* Hoja A4 con relieve 3D de papel real */
+.a4-page {
+    width: 794px;
+    height: 1123px;
+    max-height: 1123px;
+    background: #ffffff;
+    color: #1a1a1a;
+    border-radius: 4px;
+    padding: 60px 70px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(0, 0, 0, 0.03);
+    box-sizing: border-box;
+    outline: none;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    text-align: left;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(200, 200, 200, 0.5);
+}
+
+.a4-page.dark-mode {
+    background: #1e1e1e !important;
+    color: #f3f4f6 !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), inset 0 0 15px rgba(255,255,255,0.05);
+}
+
+/* Panel lateral de anotaciones estilo libreta retro */
+.sidebar-notes {
+    width: 280px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(210, 230, 250, 0.25) 100%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: var(--aero-border);
+    border-radius: 12px;
+    padding: 15px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    height: 500px;
+    position: sticky;
+    top: 20px;
+    box-shadow: var(--aero-box-shadow);
+}
+
+.sidebar-notes h3 {
+    margin: 0 0 10px 0;
+    font-size: 0.95rem;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    letter-spacing: 0.5px;
+}
+
+.sidebar-notes textarea {
+    width: 100%;
+    flex-grow: 1;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: 'Tahoma', sans-serif;
+    font-size: 0.95rem;
+    color: #0b2545;
+    outline: none;
+    resize: none;
+    box-sizing: border-box;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.sidebar-notes textarea:focus {
+    background: #ffffff;
+}
+
+/* Barra de Estado inferior estilo Windows XP / Vista Status Bar */
+.status-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: linear-gradient(to bottom, rgba(0, 30, 70, 0.75) 0%, rgba(0, 15, 40, 0.9) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(255, 255, 255, 0.4);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 30px;
+    font-size: 0.82rem;
+    font-family: 'Courier New', monospace;
+    color: #e0f2fe;
+    box-sizing: border-box;
+    z-index: 1000;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.4);
+    letter-spacing: 0.5px;
+}
+
+.status-group {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Modal Emergente con marco Glossy Retro */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 15, 35, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 3000;
+}
+
+.modal-box {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(200, 225, 250, 0.3) 100%);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: var(--aero-border);
+    border-radius: 16px;
+    padding: 30px;
+    width: 400px;
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(255, 255, 255, 1);
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.modal-box h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-size: 1.3rem;
+}
+
+.modal-box p {
+    margin-bottom: 25px;
+    font-size: 0.95rem;
+    color: #f0f4f8;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.modal-btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    transition: all 0.2s;
+    font-size: 0.95rem;
+    font-family: 'Tahoma', sans-serif;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.modal-btn-txt {
+    background: linear-gradient(180deg, rgba(2, 132, 199, 0.85) 0%, rgba(3, 105, 161, 0.7) 100%);
+    color: #ffffff;
+}
+
+.modal-btn-txt:hover {
+    background: linear-gradient(180deg, rgba(56, 189, 248, 1) 0%, rgba(2, 132, 199, 0.9) 100%);
+    transform: translateY(-2px);
+}
+
+.modal-btn-pdf {
+    background: linear-gradient(180deg, rgba(34, 197, 94, 0.85) 0%, rgba(22, 163, 74, 0.7) 100%);
+    color: #ffffff;
+}
+
+.modal-btn-pdf:hover {
+    background: linear-gradient(180deg, rgba(74, 222, 128, 1) 0%, rgba(34, 197, 94, 0.9) 100%);
+    transform: translateY(-2px);
+}
+
+.modal-btn-cancel {
+    background: rgba(255, 255, 255, 0.4);
+    color: #0b2545;
+}
+
+.modal-btn-cancel:hover {
+    background: #ffffff;
+}
+
+/* Modal de Confirmación estilo Cuadro de Diálogo Windows XP */
+.confirm-dialog {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 25px 30px;
+    width: 420px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    color: #0f172a;
+    text-align: center;
+    border: 2px solid #0284c7;
+}
+
+@keyframes fadeInDolly {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+}
